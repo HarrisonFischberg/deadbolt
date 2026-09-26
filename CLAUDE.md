@@ -11,4 +11,4 @@ Non-negotiables:
 - **Honest copy:** "hardened"/"tightened", never "secure"/"unhackable"; state trade-offs; border/protest guidance is "not legal advice".
 - Step `id`s are permanent (saved progress is keyed on them). Don't rename them.
 - Settings paths in `docs/CONTENT.md` are unverified drafts. Mark anything you verify with the iOS version you checked it on.
-- Match the studio design in `../website` (terracotta palette, bold grotesk type, mono labels, glossy 3D icon, springy motion, haptics). Respect Reduce Motion and Dynamic Type.
+- Match the studio design in `../studio-site` (terracotta palette, bold grotesk type, mono labels, glossy 3D icon, springy motion, haptics). Respect Reduce Motion and Dynamic Type.

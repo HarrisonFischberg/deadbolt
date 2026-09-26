@@ -4,7 +4,7 @@
 
 Deadbolt is an iOS app that walks a person through tightening their iPhone's security and privacy settings: Stolen Device Protection, Advanced Data Protection, iCloud Private Relay, tracking, lock-screen exposure, and the things off the phone that matter just as much (like a carrier port-out PIN against SIM swaps). It explains *why* each setting matters in plain language, shows the exact path in Settings, and lets the user tick it off.
 
-It is app **No. 002** from the same independent studio as [Keepsake](../keepsake) (studio name still undecided; the website mock-up in `../website` uses the placeholder "Nameless").
+It is app **No. 002** from the same independent studio as [Keepsake](../keepsake) (studio name still undecided; the website mock-up in `../studio-site` uses the placeholder "Nameless").
 
 > **Status:** Nothing is built yet. This README is the brief. If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md), and start at [Milestone 1](#milestones).
 
@@ -132,11 +132,11 @@ Validate the file in a unit test: unique IDs, every `chapter` exists, `level` �
 
 ## Design
 
-Match the studio website (`../website`, modeled on notbor.ing):
+Match the studio website (`../studio-site`, modeled on notbor.ing):
 
 - **Palette:** clay/terracotta primary (icon gradient `#e3957a → #c4664a → #94442f`), warm paper background `#faf8f4`, ink `#1c1b19`, cream `#fffaf3`.
 - **Type:** bold, tight grotesk headings (system SF Pro, heavy, negative tracking); monospaced uppercase labels for step numbers ("STEP 04 / 12").
-- **Icon:** glossy 3D keyhole on a terracotta tile. Source SVG: `../website/assets/icons/deadbolt.svg`.
+- **Icon:** glossy 3D keyhole on a terracotta tile. Source SVG: `../studio-site/assets/icons/deadbolt.svg`.
 - **Feel:** soft layered shadows, springy transitions, `.sensoryFeedback` haptics on Done, a deadbolt that visibly slides into the strike plate when a chapter completes.
 
 ## Business
@@ -157,5 +157,5 @@ Match the studio website (`../website`, modeled on notbor.ing):
 
 ## Related
 
-- Studio website mock-up: `../website` (Deadbolt page: `apps/deadbolt/`)
+- Studio website mock-up: `../studio-site` (Deadbolt page: `apps/deadbolt/`)
 - Sibling app: `../keepsake` (Chrome extension; iOS version + CloudKit sync planned)
