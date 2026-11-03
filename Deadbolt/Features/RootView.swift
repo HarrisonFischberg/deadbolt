@@ -16,7 +16,7 @@ struct RootView: View {
                     .padding(DB.Space.xl).transition(.move(edge: .bottom).combined(with: .opacity))
                     .task {
                         AccessibilityNotification.Announcement("All data deleted. Undo is available.").post()
-                        try? await Task.sleep(for: .seconds(10)); withAnimation { store.clearUndo() }  // a little longer for VoiceOver users
+                        try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 10 : 2)); withAnimation { store.clearUndo() }  // longer for VoiceOver users
                     }
             }
         }
