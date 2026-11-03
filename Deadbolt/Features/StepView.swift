@@ -7,6 +7,8 @@ struct StepView: View {
     @State var index: Int
     @State private var undo: (id: String, previous: ProgressStore.Entry?, index: Int)?
     private let checks: DeviceChecking = LiveDeviceChecks()
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .footnote) private var badge: CGFloat = 24
     @State private var undoTask: Task<Void, Never>?
 
     init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
@@ -26,29 +28,17 @@ struct StepView: View {
                 VStack(alignment: .leading, spacing: DB.Space.s) {
                     ForEach(Array(s.instructions.enumerated()), id: \.offset) { i, t in
                         HStack(alignment: .top, spacing: DB.Space.s) {
-                            Text("\(i + 1)").font(.footnote.monospaced().bold()).frame(width: 24, height: 24)
+                            Text("\(i + 1)").font(.footnote.monospaced().bold()).frame(width: badge, height: badge)
                                 .background(DB.accentFill, in: Circle()).foregroundStyle(.white).accessibilityHidden(true)
                             Text(t)
                         }
                     }
                 }
                 if let t = s.tradeoff { TradeoffNote(text: t) }
+                if typeSize.isAccessibilitySize { actions }
                 if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios)").font(.footnote).foregroundStyle(.secondary) }
             }.padding(DB.Space.xl) }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: DB.Space.s) {
-                    if let u = undo {
-                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); index = u.index; undo = nil }.fontWeight(.semibold) }
-                            .padding(DB.Space.m).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                    Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
-                    HStack(spacing: DB.Space.s) {
-                        Button("Skip") { record(.skipped) }.buttonStyle(DBButtonStyle(kind: .secondary))
-                        Button("Doesn't apply") { record(.notApplicable) }.buttonStyle(DBButtonStyle(kind: .secondary))
-                    }
-                }.padding(DB.Space.xl).background(DB.paper)
-            }
+            .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
         .sensoryFeedback(.success, trigger: store.entry(s.id)?.status == .done)
         .navigationBarTitleDisplayMode(.inline)
@@ -56,6 +46,22 @@ struct StepView: View {
             Button { index -= 1 } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
             Button { index += 1 } label: { Image(systemName: "chevron.down") }.disabled(index == steps.count - 1).accessibilityLabel("Next step")
         } }
+    }
+
+    /// Pinned at the bottom normally; scrolls with the content at accessibility text sizes so it doesn't crowd the step.
+    private var actions: some View {
+                VStack(spacing: DB.Space.s) {
+                    if let u = undo {
+                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); index = u.index; undo = nil }.fontWeight(.semibold) }
+                            .padding(DB.Space.m).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
+                    ViewThatFits {  // stack the buttons when large text won't fit side by side
+                        HStack(spacing: DB.Space.s) { skipButtons }
+                        VStack(spacing: DB.Space.s) { skipButtons }
+                    }
+                }.padding(typeSize.isAccessibilitySize ? 0 : DB.Space.xl).background(DB.paper)
     }
 
     /// Live result for the few things iOS lets us check; nil means self-reported.
@@ -67,6 +73,11 @@ struct StepView: View {
         case false?: Label(s.verify == .passcode ? "Checked on this iPhone: no passcode found." : "Checked on this iPhone: you may not be on the latest iOS this app knows about.", systemImage: "exclamationmark.triangle.fill").font(.footnote.weight(.semibold)).foregroundStyle(.orange)
         case nil: EmptyView()
         }
+    }
+
+    @ViewBuilder private var skipButtons: some View {
+        Button("Skip") { record(.skipped) }.buttonStyle(DBButtonStyle(kind: .secondary))
+        Button("Doesn't apply") { record(.notApplicable) }.buttonStyle(DBButtonStyle(kind: .secondary))
     }
 
     private func record(_ status: ProgressStore.Status) {

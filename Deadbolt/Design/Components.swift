@@ -10,7 +10,7 @@ struct DBButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: DB.Space.s) {
             if isLoading { ProgressView().tint(kind == .primary ? .white : DB.accentText) }
-            configuration.label
+            configuration.label.multilineTextAlignment(.center)
         }
         .font(.headline)
         .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : DB.minTarget)

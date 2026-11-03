@@ -3,10 +3,15 @@ import SwiftUI
 struct HomeView: View {
     @Environment(ProgressStore.self) private var store
     @State private var changingLevel = false
+    @State private var query = ""
     private let content = ContentStore.shared
 
     private var level: Level { store.level ?? .everyday }
     private var steps: [Step] { content.steps(level: level, ios: Device.ios) }
+
+    private var matches: [Step] {
+        steps.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.why.localizedCaseInsensitiveContains(query) || $0.path.joined(separator: " ").localizedCaseInsensitiveContains(query) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,18 +26,22 @@ struct HomeView: View {
                                      recheck: { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) },
                                      dismiss: { store.acknowledgeIOS(UIDevice.current.systemVersion) })
                     }
-                    ForEach(content.chapters) { ch in
+                    if !query.isEmpty {
+                        SearchResults(matches: matches, query: query)
+                    } else { ForEach(content.chapters) { ch in
                         let chSteps = steps.filter { $0.chapter == ch.id }
                         if !chSteps.isEmpty {
                             NavigationLink(value: ch) { ChapterRow(chapter: ch, done: store.doneCount(in: chSteps), total: chSteps.count) }
                                 .buttonStyle(.plain)
                         }
                     }
+                    } 
                     if steps.isEmpty { Text("No steps for this level on your iOS version.").foregroundStyle(.secondary) }
                 }.padding(DB.Space.xl) }
             }
             .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
+            .searchable(text: $query, prompt: "Search steps")
             .toolbar { ToolbarItem(placement: .topBarTrailing) {
                 Button { changingLevel = true } label: { Label("Change level", systemImage: "slider.horizontal.3") }
             } }
@@ -70,7 +79,7 @@ struct ChapterView: View {
         List(steps) { s in
             NavigationLink { StepView(steps: steps, start: s) } label: {
                 HStack {
-                    Image(systemName: icon(store.entry(s.id)?.status)).foregroundStyle(DB.accentText).accessibilityHidden(true)
+                    Image(systemName: icon(store.entry(s.id)?.status)).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true)  // fixed size so the text keeps the room at large Dynamic Type
                     Text(s.title)
                 }.frame(minHeight: DB.minTarget)
                 .accessibilityLabel("\(s.title), \(label(store.entry(s.id)?.status))")
@@ -103,5 +112,28 @@ struct UpdateBanner: View {
         .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
         .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(DB.accentFill, lineWidth: 1))
         .accessibilityElement(children: .contain)
+    }
+}
+
+struct SearchResults: View {
+    let matches: [Step], query: String
+    var body: some View {
+        if matches.isEmpty {
+            VStack(spacing: DB.Space.s) {
+                Image(systemName: "magnifyingglass").font(.largeTitle).foregroundStyle(.secondary).accessibilityHidden(true)
+                Text("No steps match \"\(query)\"").font(.headline)
+                Text("Try a setting name like Face ID, Safari or AirDrop.").font(.footnote).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity).padding(.top, DB.Space.xxl)
+        } else {
+            ForEach(matches) { s in
+                NavigationLink { StepView(steps: matches, start: s) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.title).font(.headline).multilineTextAlignment(.leading)
+                        Text(s.path.joined(separator: " › ")).font(.caption).foregroundStyle(.secondary)
+                    }.frame(maxWidth: .infinity, minHeight: DB.minTarget, alignment: .leading)
+                    .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+                }.buttonStyle(.plain)
+            }
+        }
     }
 }
