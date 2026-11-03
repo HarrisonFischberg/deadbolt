@@ -46,7 +46,7 @@ struct StepView: View {
         .onChange(of: index) { _, _ in titleFocused = true }  // keep VoiceOver on the new step
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { index -= 1 } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
+            Button { goBack() } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
             Button { index += 1 } label: { Image(systemName: "chevron.down") }.disabled(index == steps.count - 1).accessibilityLabel("Next step")
         } }
     }
@@ -64,6 +64,11 @@ struct StepView: View {
                         HStack(spacing: DB.Space.s) { skipButtons }
                         VStack(spacing: DB.Space.s) { skipButtons }
                     }
+                    if index > 0 {   // step back to fix a mistake; the earlier answer stays until you change it
+                        Button { goBack() } label: { Label("Previous step", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
+                            .frame(maxWidth: .infinity, minHeight: DB.minTarget)
+                            .foregroundStyle(DB.accentText)
+                    }
                 }.padding(typeSize.isAccessibilitySize ? 0 : DB.Space.xl).background(DB.paper)
     }
 
@@ -76,6 +81,12 @@ struct StepView: View {
         case false?: Label(s.verify == .passcode ? "Checked on this iPhone: no passcode found." : "Checked on this iPhone: you may not be on the latest iOS this app knows about.", systemImage: "exclamationmark.triangle.fill").font(.footnote.weight(.semibold)).foregroundStyle(.orange)
         case nil: EmptyView()
         }
+    }
+
+    private func goBack() {
+        guard index > 0 else { return }
+        undo = nil; undoTask?.cancel()   // the Saved bar belongs to the step we're leaving
+        index -= 1
     }
 
     @ViewBuilder private var skipButtons: some View {
