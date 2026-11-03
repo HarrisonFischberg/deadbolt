@@ -78,7 +78,7 @@ struct LevelPickerView: View {
             }
             VStack(spacing: DB.Space.m) {
                 ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
-            }.dbSpring(value: selected).padding(.top, DB.Space.xs)
+            }.padding(.top, DB.Space.xs)
         }
         .padding(.horizontal, DB.Space.xl).padding(.vertical, DB.Space.l)
     }

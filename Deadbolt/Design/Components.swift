@@ -29,6 +29,7 @@ struct LevelCard: View {
     let level: Level
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var onColour: Bool { level != .everyday }
     private var text: Color { onColour ? .white : .primary }
@@ -64,8 +65,10 @@ struct LevelCard: View {
                 }
                 Spacer(minLength: DB.Space.s)
                 VStack(alignment: .trailing, spacing: DB.Space.s) {
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").font(.title3)
-                        .foregroundStyle(isSelected ? ring : (onColour ? .white.opacity(0.6) : Color.primary.opacity(0.3)))
+                    ZStack {   // two stacked symbols cross-fade; swapping one symbol while a spring runs made it flicker
+                        Image(systemName: "circle").foregroundStyle(onColour ? .white.opacity(0.6) : Color.primary.opacity(0.3))
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(ring).opacity(isSelected ? 1 : 0)
+                    }.font(.title3)
                     Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(secondary)
                 }
             }
@@ -77,6 +80,7 @@ struct LevelCard: View {
             .shadow(color: (level == .lockdown ? DB.warningFill : level == .secure ? DB.accentFill : .black).opacity(isSelected ? 0.35 : 0.08), radius: isSelected ? 14 : 8, y: 4)
         }
         .buttonStyle(.plain)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isSelected)   // no bounce: overshoot made opacity and shadow flicker
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityLabel("\(level.name), \(level.badge.lowercased()). \(level.blurb) About \(level.minutes) minutes.")
     }
