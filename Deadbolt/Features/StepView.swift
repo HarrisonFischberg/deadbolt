@@ -53,23 +53,42 @@ struct StepView: View {
 
     /// Pinned at the bottom normally; scrolls with the content at accessibility text sizes so it doesn't crowd the step.
     private var actions: some View {
-                VStack(spacing: DB.Space.s) {
-                    if let u = undo {
-                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); index = u.index; undo = nil }.fontWeight(.semibold) }
-                            .padding(DB.Space.m).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                    Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
-                    ViewThatFits(in: .horizontal) {  // stack the buttons when large text won't fit side by side
-                        HStack(spacing: DB.Space.s) { skipButtons }
-                        VStack(spacing: DB.Space.s) { skipButtons }
-                    }
-                    if index > 0 {   // step back to fix a mistake; the earlier answer stays until you change it
-                        Button { goBack() } label: { Label("Previous step", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
-                            .frame(maxWidth: .infinity, minHeight: DB.minTarget)
-                            .foregroundStyle(DB.accentText)
-                    }
-                }.padding(typeSize.isAccessibilitySize ? 0 : DB.Space.xl).background(DB.paper)
+        VStack(spacing: DB.Space.s) {
+            Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
+            ViewThatFits(in: .horizontal) {  // stack the buttons when large text won't fit side by side
+                HStack(spacing: DB.Space.s) { skipButtons }
+                VStack(spacing: DB.Space.s) { skipButtons }
+            }
+            if index > 0 || undo != nil {
+                // One short row so "Saved / Undo" never adds height or covers the copy above.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: DB.Space.m) { previousButton; Spacer(minLength: 0); savedUndo }
+                    VStack(spacing: DB.Space.xs) { previousButton; savedUndo }
+                }
+            }
+        }
+        .padding(typeSize.isAccessibilitySize ? 0 : DB.Space.xl).background(DB.paper)
+        .overlay(alignment: .top) {   // soft edge instead of copy being cut off
+            LinearGradient(colors: [DB.paper.opacity(0), DB.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: 18).offset(y: -18).allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder private var previousButton: some View {
+        if index > 0 {   // step back to fix a mistake; the earlier answer stays until you change it
+            Button { goBack() } label: { Label("Previous step", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
+                .frame(minHeight: DB.minTarget).foregroundStyle(DB.accentText)
+        }
+    }
+
+    @ViewBuilder private var savedUndo: some View {
+        if let u = undo {
+            HStack(spacing: DB.Space.s) {
+                Label("Saved", systemImage: "checkmark").font(.subheadline).foregroundStyle(DB.textSecondary)
+                Button("Undo") { store.restore(u.id, to: u.previous); index = u.index; undo = nil }
+                    .font(.subheadline.weight(.semibold)).frame(minHeight: DB.minTarget).foregroundStyle(DB.accentText)
+            }.transition(.opacity)
+        }
     }
 
     /// Live result for the few things iOS lets us check; nil means self-reported.
