@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @Environment(ProgressStore.self) private var store
     @State private var changingLevel = false
+    @State private var showingSettings = false
     @State private var query = ""
     private let content = ContentStore.shared
 
@@ -19,7 +20,7 @@ struct HomeView: View {
                 ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
                     BoltProgress(done: store.doneCount(in: steps), total: steps.count)
-                    Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(DB.textSecondary)
                     if let from = store.iosChange(current: UIDevice.current.systemVersion) {
                         let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
                         UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
@@ -36,15 +37,17 @@ struct HomeView: View {
                         }
                     }
                     } 
-                    if steps.isEmpty { Text("No steps for this level on your iOS version.").foregroundStyle(.secondary) }
+                    if steps.isEmpty { Text("No steps for this level on your iOS version.").foregroundStyle(DB.textSecondary) }
                 }.padding(DB.Space.xl) }
             }
             .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, prompt: "Search steps")
-            .toolbar { ToolbarItem(placement: .topBarTrailing) {
+            .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { changingLevel = true } label: { Label("Change level", systemImage: "slider.horizontal.3") }
+                Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
             } }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .sheet(isPresented: $changingLevel) { LevelPickerView(initial: level, isChanging: true) { changingLevel = false } }
         }
@@ -59,7 +62,7 @@ struct ChapterRow: View {
         HStack(spacing: DB.Space.l) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(chapter.title).font(.headline)
-                Text(chapter.summary).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                Text(chapter.summary).font(.footnote).foregroundStyle(DB.textSecondary).multilineTextAlignment(.leading)
             }
             Spacer(minLength: DB.Space.s)
             Text("\(done)/\(total)").font(.dbLabel).foregroundStyle(done == total ? DB.accentText : .secondary)
@@ -84,10 +87,23 @@ struct ChapterView: View {
                 }.frame(minHeight: DB.minTarget)
                 .accessibilityLabel("\(s.title), \(label(store.entry(s.id)?.status))")
             }.listRowBackground(DB.card)
+            .swipeActions(edge: .leading) { Button("Done", systemImage: "checkmark") { mark(s, .done) }.tint(DB.accentFill) }
+            .swipeActions(edge: .trailing) {
+                Button("Skip", systemImage: "arrow.uturn.forward") { mark(s, .skipped) }.tint(.gray)
+                Button("N/A", systemImage: "minus.circle") { mark(s, .notApplicable) }.tint(.indigo)
+            }
+            .contextMenu {
+                Button("Mark done", systemImage: "checkmark") { mark(s, .done) }
+                Button("Skip", systemImage: "arrow.uturn.forward") { mark(s, .skipped) }
+                Button("Doesn't apply", systemImage: "minus.circle") { mark(s, .notApplicable) }
+                if store.entry(s.id) != nil { Button("Clear", systemImage: "circle") { store.restore(s.id, to: nil) } }
+            }
         }
         .scrollContentBackground(.hidden).background(DB.paper)
         .navigationTitle(chapter.title).navigationBarTitleDisplayMode(.inline)
     }
+    private func mark(_ s: Step, _ status: ProgressStore.Status) { store.mark(s.id, status, ios: UIDevice.current.systemVersion) }
+
     private func icon(_ s: ProgressStore.Status?) -> String {
         switch s { case .done: "checkmark.circle.fill"; case .skipped: "arrow.uturn.forward.circle"; case .notApplicable: "minus.circle"; case nil: "circle" }
     }
@@ -103,7 +119,7 @@ struct UpdateBanner: View {
         VStack(alignment: .leading, spacing: DB.Space.s) {
             Text("iOS changed from \(from) to \(to)").font(.headline)
             Text(count > 0 ? "Settings sometimes move or reset after an update. \(count) of your finished steps are worth a second look." : "Settings sometimes move or reset after an update. Nothing you've finished needs a re-check.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(DB.textSecondary)
             HStack(spacing: DB.Space.s) {
                 if count > 0 { Button("Re-check \(count)", action: recheck).buttonStyle(DBButtonStyle()) }
                 Button("Dismiss", action: dismiss).buttonStyle(DBButtonStyle(kind: .secondary))
@@ -120,16 +136,16 @@ struct SearchResults: View {
     var body: some View {
         if matches.isEmpty {
             VStack(spacing: DB.Space.s) {
-                Image(systemName: "magnifyingglass").font(.largeTitle).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: "magnifyingglass").font(.largeTitle).foregroundStyle(DB.textSecondary).accessibilityHidden(true)
                 Text("No steps match \"\(query)\"").font(.headline)
-                Text("Try a setting name like Face ID, Safari or AirDrop.").font(.footnote).foregroundStyle(.secondary)
+                Text("Try a setting name like Face ID, Safari or AirDrop.").font(.footnote).foregroundStyle(DB.textSecondary)
             }.frame(maxWidth: .infinity).padding(.top, DB.Space.xxl)
         } else {
             ForEach(matches) { s in
                 NavigationLink { StepView(steps: matches, start: s) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).font(.headline).multilineTextAlignment(.leading)
-                        Text(s.path.joined(separator: " › ")).font(.caption).foregroundStyle(.secondary)
+                        Text(s.path.joined(separator: " › ")).font(.caption).foregroundStyle(DB.textSecondary)
                     }.frame(maxWidth: .infinity, minHeight: DB.minTarget, alignment: .leading)
                     .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
                 }.buttonStyle(.plain)

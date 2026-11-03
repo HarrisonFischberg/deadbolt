@@ -37,10 +37,10 @@ struct LevelCard: View {
                     .foregroundStyle(isSelected ? Color.white : DB.accentText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(level.name).font(.title3.weight(.heavy))
-                    Text(level.blurb).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    Text(level.blurb).font(.footnote).foregroundStyle(DB.textSecondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: DB.Space.s)
-                Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(.secondary)
+                Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(DB.textSecondary)
             }
             .padding(DB.Space.l)
             .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
@@ -60,7 +60,7 @@ struct Breadcrumb: View {
         VStack(alignment: .leading, spacing: DB.Space.xs) {
             ForEach(Array(path.enumerated()), id: \.offset) { i, p in
                 HStack(spacing: DB.Space.xs) {
-                    if i > 0 { Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(.secondary) }
+                    if i > 0 { Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(DB.textSecondary) }
                     Text(p).font(.dbLabel).foregroundStyle(i == path.count - 1 ? DB.accentText : Color.primary)
                 }.padding(.leading, CGFloat(i) * DB.Space.s)
             }

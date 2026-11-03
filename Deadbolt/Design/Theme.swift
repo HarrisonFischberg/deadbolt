@@ -21,6 +21,10 @@ enum DB {
     static let card = dynamic(light: UIColor.white,                                                  // #FFFFFF
                               dark: UIColor(red: 0.082, green: 0.125, blue: 0.212, alpha: 1))   // #152036
 
+    /// Secondary text. iOS's built-in secondary grey is 3.2:1 on our paper (fails AA); these are 6.7:1 or better.
+    static let textSecondary = dynamic(light: UIColor(red: 0.302, green: 0.341, blue: 0.412, alpha: 1),   // #4D5769
+                                       dark: UIColor(red: 0.663, green: 0.706, blue: 0.776, alpha: 1))    // #A9B4C6
+
     private static func dynamic(light: UIColor, dark: UIColor) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }

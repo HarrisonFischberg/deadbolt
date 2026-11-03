@@ -21,7 +21,7 @@ struct StepView: View {
                 Text("STEP \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.accentText)
                 BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                 Text(s.title).font(.dbDisplay(.title)).tracking(-1)
-                Text(s.why).foregroundStyle(.secondary)
+                Text(s.why).foregroundStyle(DB.textSecondary)
                 verifiedBadge
                 if s.kind == .setting { Breadcrumb(path: s.path(forMajor: Device.ios.major)) }
                 else { Label(s.kind == .offDevice ? "Done outside Settings" : "Good to know", systemImage: "info.circle").font(.footnote.weight(.semibold)).foregroundStyle(DB.accentText) }
@@ -36,7 +36,7 @@ struct StepView: View {
                 }
                 if let t = s.tradeoff { TradeoffNote(text: t) }
                 if typeSize.isAccessibilitySize { actions }
-                if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios)").font(.footnote).foregroundStyle(.secondary) }
+                if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios)").font(.footnote).foregroundStyle(DB.textSecondary) }
             }.padding(DB.Space.xl) }
             .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }

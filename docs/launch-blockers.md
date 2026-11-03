@@ -26,3 +26,12 @@ Never infer these from a reference app. Never invent them.
 - UNKNOWN: legal entity, privacy contact, support URL (needed for App Store listing).
 - DECIDED 2026-11-02: breadcrumb paths only; no exact-page Settings buttons (private API, App Store 2.5.1).
 - DECIDED 2026-11-02: levels are Everyday, Secure, Lockdown (CLAUDE.md honest-copy rule: never imply "secure" as a guarantee). DECIDED: min iOS 17 (user, 2026-11-02; README said 18).
+
+## Phase 5 (2026-11-02)
+- BLOCKED: privacy contact, support URL, hosted privacy policy URL (App Store Connect needs both).
+- BLOCKED: app icon (none exists).
+- OPEN: verify all 50 steps and per-iOS-version paths on a real device (verifiedOn); iOS 17/18 paths only unit-tested.
+- OPEN: confirm latestKnownIOS (placeholder 27.0).
+- OPEN: age rating decision; legal review of privacy policy; name clearance for DeadBolt.
+- OPEN: VoiceOver, Full Keyboard Access, high contrast, haptics on a device.
+- RISK: level named "Secure" vs the honest-copy rule.

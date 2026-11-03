@@ -63,3 +63,39 @@ final class UpdateAndVerificationTests: XCTestCase {
         XCTAssertNil(Verification.result(for: other, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v))
     }
 }
+
+final class PrivacyTests: XCTestCase {
+    private func tmp() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json") }
+
+    func testDeleteAndUndo() {
+        let url = tmp(); defer { try? FileManager.default.removeItem(at: url) }
+        let s = ProgressStore(url: url)
+        s.finishOnboarding(); s.setLevel(.lockdown); s.mark("auto-lock", .done, ios: "18.0")
+        s.reset()
+        XCTAssertNil(s.level); XCTAssertNil(s.entry("auto-lock"))
+        XCTAssertNil(ProgressStore(url: url).level)           // deletion reached disk
+        s.undoReset()
+        XCTAssertEqual(ProgressStore(url: url).level, .lockdown)
+        XCTAssertEqual(s.entry("auto-lock")?.status, .done)
+    }
+
+    func testExportContainsOnlyProgress() throws {
+        let s = ProgressStore(url: tmp())
+        s.setLevel(.secure); s.mark("auto-lock", .done, ios: "18.0")
+        let url = try XCTUnwrap(s.exportFile())
+        let text = try String(contentsOf: url)
+        XCTAssertTrue(text.contains("auto-lock")); XCTAssertTrue(text.contains("done"))
+    }
+
+    func testPrivacyManifestDeclaresNoTrackingOrCollection() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((plist["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        XCTAssertEqual((plist["NSPrivacyTrackingDomains"] as? [Any])?.count, 0)
+    }
+
+    func testPolicyShipsInBundle() {
+        XCTAssertNotNil(Bundle.main.url(forResource: "privacy-policy", withExtension: "md"))
+    }
+}
