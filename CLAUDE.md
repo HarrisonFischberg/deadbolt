@@ -11,4 +11,4 @@ Non-negotiables:
 - **Honest copy:** "hardened"/"tightened", never "secure"/"unhackable"; state trade-offs; border/protest guidance is "not legal advice".
 - Step `id`s are permanent (saved progress is keyed on them). Don't rename them.
 - Settings paths in `docs/CONTENT.md` are unverified drafts. Mark anything you verify with the iOS version you checked it on.
-- Match the studio design in `../studio-site` (terracotta palette, bold grotesk type, mono labels, glossy 3D icon, springy motion, haptics). Respect Reduce Motion and Dynamic Type.
+- Design (decided 2026-11-02, replaces the studio terracotta look): iPhone-like blue. White/blue in light mode, navy/blue in dark mode, bold type, mono labels, shield-lock icon, springy motion, haptics. Tokens in `Deadbolt/Design/Theme.swift`, rules in `DESIGN.md`. Respect Reduce Motion and Dynamic Type.

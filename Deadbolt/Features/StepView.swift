@@ -1,0 +1,71 @@
+import SwiftUI
+
+struct StepView: View {
+    @Environment(ProgressStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let steps: [Step]
+    @State var index: Int
+    @State private var undo: (id: String, previous: ProgressStore.Entry?)?
+    @State private var undoTask: Task<Void, Never>?
+
+    init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
+
+    private var s: Step { steps[index] }
+
+    var body: some View {
+        ZStack { DB.paper.ignoresSafeArea()
+            ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
+                Text("STEP \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.accentText)
+                BoltProgress(done: store.doneCount(in: steps), total: steps.count)
+                Text(s.title).font(.dbDisplay(.title)).tracking(-1)
+                Text(s.why).foregroundStyle(.secondary)
+                if s.kind == .setting { Breadcrumb(path: s.path(forMajor: Device.ios.major)) }
+                else { Label(s.kind == .offDevice ? "Done outside Settings" : "Good to know", systemImage: "info.circle").font(.footnote.weight(.semibold)).foregroundStyle(DB.accentText) }
+                VStack(alignment: .leading, spacing: DB.Space.s) {
+                    ForEach(Array(s.instructions.enumerated()), id: \.offset) { i, t in
+                        HStack(alignment: .top, spacing: DB.Space.s) {
+                            Text("\(i + 1)").font(.footnote.monospaced().bold()).frame(width: 24, height: 24)
+                                .background(DB.accentFill, in: Circle()).foregroundStyle(.white).accessibilityHidden(true)
+                            Text(t)
+                        }
+                    }
+                }
+                if let t = s.tradeoff { TradeoffNote(text: t) }
+                if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios)").font(.footnote).foregroundStyle(.secondary) }
+            }.padding(DB.Space.xl) }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: DB.Space.s) {
+                    if let u = undo {
+                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); undo = nil }.fontWeight(.semibold) }
+                            .padding(DB.Space.m).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
+                    HStack(spacing: DB.Space.s) {
+                        Button("Skip") { record(.skipped) }.buttonStyle(DBButtonStyle(kind: .secondary))
+                        Button("Doesn't apply") { record(.notApplicable) }.buttonStyle(DBButtonStyle(kind: .secondary))
+                    }
+                }.padding(DB.Space.xl).background(DB.paper)
+            }
+        }
+        .sensoryFeedback(.success, trigger: store.entry(s.id)?.status == .done)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { index -= 1 } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
+            Button { index += 1 } label: { Image(systemName: "chevron.down") }.disabled(index == steps.count - 1).accessibilityLabel("Next step")
+        } }
+    }
+
+    private func record(_ status: ProgressStore.Status) {
+        let previous = store.entry(s.id)
+        store.mark(s.id, status, ios: UIDevice.current.systemVersion)
+        withAnimation { undo = (s.id, previous) }
+        undoTask?.cancel()
+        undoTask = Task { try? await Task.sleep(for: .seconds(6)); if !Task.isCancelled { withAnimation { undo = nil } } }
+        if index < steps.count - 1 { index += 1 } else { dismiss() }
+    }
+
+    private func label(_ s: ProgressStore.Status) -> String {
+        switch s { case .done: "done"; case .skipped: "skipped"; case .notApplicable: "not applicable" }
+    }
+}

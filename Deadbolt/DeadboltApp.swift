@@ -2,16 +2,12 @@ import SwiftUI
 
 @main
 struct DeadboltApp: App {
+    @State private var store = ProgressStore()
     var body: some Scene {
-        WindowGroup { ConceptRoot() }
+        WindowGroup { RootView().environment(store) }
     }
 }
 
-/// Launch arguments for design capture: `-screen picker|step`.
-enum Launch {
-    static var screen: String {
-        let a = ProcessInfo.processInfo.arguments
-        if let i = a.firstIndex(of: "-screen"), i + 1 < a.count { return a[i + 1] }
-        return "picker"
-    }
+enum Device {
+    static var ios: IOSVersion { IOSVersion(UIDevice.current.systemVersion) ?? IOSVersion("17.0")! }
 }

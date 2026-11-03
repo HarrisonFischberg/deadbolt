@@ -1,0 +1,59 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(ProgressStore.self) private var store
+    var body: some View {
+        Group {
+            if !store.onboarded { WelcomeView() }
+            else if store.level == nil { LevelPickerView() }
+            else { HomeView() }
+        }
+        .tint(DB.accentFill)
+    }
+}
+
+struct WelcomeView: View {
+    @Environment(ProgressStore.self) private var store
+    var body: some View {
+        ZStack { DB.paper.ignoresSafeArea()
+            VStack(alignment: .leading, spacing: DB.Space.xl) {
+                Spacer()
+                Image(systemName: "lock.shield.fill").font(.system(size: 64)).foregroundStyle(DB.accent).accessibilityHidden(true)
+                Text("DeadBolt").font(.dbDisplay()).tracking(-1.5)
+                Text("A guided walkthrough to tighten your iPhone's settings, one at a time.").font(.title3)
+                Text("iOS doesn't let apps see or change your settings, so DeadBolt can't check your work. It shows you where to go and why, and you tick each step off yourself. Nothing leaves your phone.")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Continue") { store.finishOnboarding() }.buttonStyle(DBButtonStyle())
+            }.padding(DB.Space.xl)
+        }
+    }
+}
+
+struct LevelPickerView: View {
+    @Environment(ProgressStore.self) private var store
+    @State private var selected: Level
+    var isChanging = false
+    var onDone: (() -> Void)?
+    init(initial: Level = .secure, isChanging: Bool = false, onDone: (() -> Void)? = nil) {
+        _selected = State(initialValue: initial); self.isChanging = isChanging; self.onDone = onDone
+    }
+    var body: some View {
+        ZStack { DB.paper.ignoresSafeArea()
+            ScrollView { VStack(alignment: .leading, spacing: DB.Space.xl) {
+                Image(systemName: "lock.shield.fill").font(.system(size: 56)).foregroundStyle(DB.accent).accessibilityHidden(true)
+                Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
+                Text("Select your security level").font(.dbDisplay()).tracking(-1.5)
+                Text("Each level includes the one before it. You can change this later and your progress is kept.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                VStack(spacing: DB.Space.m) {
+                    ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
+                }.dbSpring(value: selected)
+            }.padding(DB.Space.xl) }
+            .safeAreaInset(edge: .bottom) {
+                Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { store.setLevel(selected); onDone?() }
+                    .buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)
+            }
+        }
+    }
+}

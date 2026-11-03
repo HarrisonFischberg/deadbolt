@@ -1,0 +1,1245 @@
+{
+  "contentVersion": 1,
+  "verifiedOn": null,
+  "chapters": [
+    {
+      "id": "lock-screen-and-passcode",
+      "title": "Lock screen & passcode",
+      "summary": "Make your lock screen hard to get past.",
+      "order": 1
+    },
+    {
+      "id": "updates",
+      "title": "Updates",
+      "summary": "Fixes for security holes, delivered automatically.",
+      "order": 2
+    },
+    {
+      "id": "apple-account",
+      "title": "Apple Account",
+      "summary": "Protect the account that holds your data.",
+      "order": 3
+    },
+    {
+      "id": "network-and-identity",
+      "title": "Network & identity",
+      "summary": "Limit what networks and sites can learn about you.",
+      "order": 4
+    },
+    {
+      "id": "tracking-and-ads",
+      "title": "Tracking & ads",
+      "summary": "Stop apps and advertisers following you.",
+      "order": 5
+    },
+    {
+      "id": "messages-and-calls",
+      "title": "Messages & calls",
+      "summary": "Cut down phishing and impersonation.",
+      "order": 6
+    },
+    {
+      "id": "off-the-phone",
+      "title": "Off the phone 📴",
+      "summary": "Protections that live with your carrier or computer.",
+      "order": 7
+    },
+    {
+      "id": "high-risk-mode",
+      "title": "High-risk mode",
+      "summary": "For people at higher risk.",
+      "order": 8
+    }
+  ],
+  "steps": [
+    {
+      "id": "passcode-set",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Use a passcode",
+      "why": "Everything else relies on this. Without a passcode, anyone holding your phone can open it.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Turn Passcode On"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Turn Passcode On."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "passcode",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "passcode-strong",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Use a longer passcode (6+ digits, ideally alphanumeric)",
+      "why": "A short passcode can be guessed or watched over your shoulder. A longer one is much harder to crack.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Change Passcode",
+        "Passcode Options"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Change Passcode › Passcode Options."
+      ],
+      "level": 1,
+      "situations": [
+        "border",
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "A longer passcode takes longer to type every time."
+    },
+    {
+      "id": "stolen-device-protection",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Turn on Stolen Device Protection",
+      "why": "Someone who watched you type your passcode still can't change your Apple Account or see your saved passwords without Face ID.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Stolen Device Protection"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Stolen Device Protection."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.3",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": true,
+      "tradeoff": "Away from familiar places, some changes wait an hour."
+    },
+    {
+      "id": "auto-lock",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Auto-Lock after 30 seconds–1 minute",
+      "why": "A phone that locks quickly gives a thief or snoop less time with it open.",
+      "path": [
+        "Settings",
+        "Display & Brightness",
+        "Auto-Lock"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Display & Brightness › Auto-Lock."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "notification-previews",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Show notification previews only when unlocked",
+      "why": "Notifications can show message text, codes and names on a locked screen for anyone to read.",
+      "path": [
+        "Settings",
+        "Notifications",
+        "Show Previews",
+        "When Unlocked"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Notifications › Show Previews › When Unlocked."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "You'll need to unlock your phone to read notifications."
+    },
+    {
+      "id": "locked-accessories",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Block USB accessories while locked",
+      "why": "Blocks forensic tools that connect over the port.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Allow Access When Locked",
+        "Accessories"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Allow Access When Locked › Accessories.",
+        "Turn it off."
+      ],
+      "level": 2,
+      "situations": [
+        "border",
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "Some chargers and car systems need the phone unlocked first."
+    },
+    {
+      "id": "locked-control-center",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "No Control Center while locked",
+      "why": "Stops a thief turning on airplane mode.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Allow Access When Locked",
+        "Control Center"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Allow Access When Locked › Control Center.",
+        "Turn it off."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "locked-siri",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "No Siri while locked",
+      "why": "Siri on the lock screen can read out or act on information without your passcode.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Allow Access When Locked",
+        "Siri"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Allow Access When Locked › Siri.",
+        "Turn it off."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "locked-misc",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Turn off Wallet, Reply with Message, Home Control and Return Missed Calls while locked",
+      "why": "Each of these lets someone use parts of a locked phone without your passcode.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Allow Access When Locked"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Allow Access When Locked."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "require-attention",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Require Attention for Face ID",
+      "why": "Face ID won't unlock if your eyes are closed or looking away, so someone can't unlock it while you're asleep or by force.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Require Attention for Face ID"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Require Attention for Face ID."
+      ],
+      "level": 2,
+      "situations": [
+        "border",
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "erase-data",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Erase data after 10 failed passcode attempts",
+      "why": "If someone keeps guessing your passcode, the phone wipes itself instead of letting them keep trying.",
+      "path": [
+        "Settings",
+        "Face ID & Passcode",
+        "Erase Data"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Face ID & Passcode › Erase Data."
+      ],
+      "level": 3,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "Kids or a bad memory can wipe your phone. Make sure you have a backup first."
+    },
+    {
+      "id": "biometrics-lockout-move",
+      "chapter": "lock-screen-and-passcode",
+      "kind": "setting",
+      "title": "Learn the move: disable Face ID in a hurry",
+      "why": "If you ever need to stop Face ID from unlocking your phone quickly, this gesture does it in a second.",
+      "path": [
+        "Press and hold the side button + either volume button until the sliders appear, then Cancel"
+      ],
+      "instructions": [
+        "Press and hold the side button and either volume button until the sliders appear.",
+        "Tap Cancel. Face ID is now off until you enter your passcode."
+      ],
+      "level": 1,
+      "situations": [
+        "border",
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "ios-up-to-date",
+      "chapter": "updates",
+      "kind": "setting",
+      "title": "Be on the latest iOS",
+      "why": "New iOS versions fix security holes that attackers already know about.",
+      "path": [
+        "Settings",
+        "General",
+        "Software Update"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to General › Software Update."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "iosUpToDate",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "auto-updates",
+      "chapter": "updates",
+      "kind": "setting",
+      "title": "Turn on automatic updates + Security Responses",
+      "why": "Updates fix security holes. Automatic updates mean you get fixes without remembering.",
+      "path": [
+        "Settings",
+        "General",
+        "Software Update",
+        "Automatic Updates"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to General › Software Update › Automatic Updates."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": true
+    },
+    {
+      "id": "restart-habit",
+      "chapter": "updates",
+      "kind": "education",
+      "title": "Restart your phone regularly",
+      "why": "Restarting returns the phone to a stronger locked state and clears some kinds of attack that don't survive a reboot.",
+      "path": [],
+      "instructions": [
+        "Turn your phone off, then on again, every few days."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "review-devices",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Remove devices you don't recognize",
+      "why": "An old phone, a stranger's device or a forgotten tablet may still be signed in to your Apple Account.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "(device list)"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › (device list)."
+      ],
+      "level": 1,
+      "situations": [
+        "access"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "two-factor",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Confirm two-factor authentication is on",
+      "why": "Two-factor authentication stops someone who learns your Apple Account password from signing in.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "Sign-In & Security"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › Sign-In & Security."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "recovery-contact",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Set up a Recovery Contact or Recovery Key",
+      "why": "If you get locked out, a trusted person or key can get you back in. You need one before turning on Advanced Data Protection.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "Sign-In & Security",
+        "Account Recovery"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › Sign-In & Security › Account Recovery."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "advanced-data-protection",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Turn on Advanced Data Protection",
+      "why": "Encrypts most of your iCloud data, including backups, so that even Apple can't read it.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "iCloud",
+        "Advanced Data Protection"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › iCloud › Advanced Data Protection."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": true,
+      "tradeoff": "If you lose all your devices and your recovery method, Apple can't help you get your data back."
+    },
+    {
+      "id": "icloud-web-access",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Turn off iCloud data access on the web",
+      "why": "Stops anyone with your login from reading your iCloud data on a website.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "iCloud",
+        "Access iCloud Data on the Web"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › iCloud › Access iCloud Data on the Web."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "security-keys",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Use hardware security keys",
+      "why": "A physical key makes it much harder for someone to sign in to your Apple Account, even with your password.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "Sign-In & Security",
+        "Security Keys"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › Sign-In & Security › Security Keys."
+      ],
+      "level": 3,
+      "situations": [
+        "journalist"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out."
+    },
+    {
+      "id": "safety-check",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Run Safety Check",
+      "why": "Shows who can see your location and data, and lets you cut access quickly.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Safety Check"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Safety Check."
+      ],
+      "level": 1,
+      "situations": [
+        "access"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "passwords-recommendations",
+      "chapter": "apple-account",
+      "kind": "setting",
+      "title": "Fix weak or leaked passwords",
+      "why": "Reused, weak or leaked passwords are the most common way accounts get taken over.",
+      "path": [
+        "Passwords app",
+        "Security"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Security."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "private-relay",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Turn on iCloud Private Relay",
+      "why": "Hides your IP address and browsing from your network and from websites. It's not a full VPN.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "iCloud",
+        "Private Relay"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › iCloud › Private Relay."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": true,
+      "tradeoff": "Some sites and networks may not work, and it needs iCloud+."
+    },
+    {
+      "id": "hide-my-email",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Use Hide My Email for sign-ups",
+      "why": "Gives each sign-up a random address, so your real email stays private and can't be linked across sites.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "iCloud",
+        "Hide My Email"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › iCloud › Hide My Email."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "mail-privacy",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Protect Mail activity",
+      "why": "Blocks tracking pixels, so senders can't tell when you open an email or where you are.",
+      "path": [
+        "Settings",
+        "Apps",
+        "Mail",
+        "Privacy Protection"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › Mail › Privacy Protection."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "Mail",
+          "Privacy Protection"
+        ]
+      }
+    },
+    {
+      "id": "safari-tracking",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Safari: advanced tracking & fingerprinting protection in all browsing",
+      "why": "Limits how websites can follow you across the web.",
+      "path": [
+        "Settings",
+        "Apps",
+        "Safari",
+        "Advanced",
+        "Advanced Tracking and Fingerprinting Protection"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › Safari › Advanced › Advanced Tracking and Fingerprinting Protection."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "Safari",
+          "Advanced",
+          "Advanced Tracking and Fingerprinting Protection"
+        ]
+      }
+    },
+    {
+      "id": "safari-hide-ip",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Safari: hide IP from trackers and websites",
+      "why": "Hides your IP address from known trackers, so they can't tie your browsing to your location.",
+      "path": [
+        "Settings",
+        "Apps",
+        "Safari",
+        "Hide IP Address"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › Safari › Hide IP Address."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "Safari",
+          "Hide IP Address"
+        ]
+      }
+    },
+    {
+      "id": "safari-fraud",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Safari: fraudulent website warning + prevent cross-site tracking",
+      "why": "Warns you before you open a known scam site, and stops sites tracking you across other sites.",
+      "path": [
+        "Settings",
+        "Apps",
+        "Safari"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › Safari."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "Safari"
+        ]
+      }
+    },
+    {
+      "id": "wifi-private-address",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Private Wi-Fi address set to Rotating",
+      "why": "A changing Wi-Fi address makes it harder for networks to recognise your phone over time.",
+      "path": [
+        "Settings",
+        "Wi-Fi",
+        "ⓘ",
+        "Private Wi-Fi Address"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Wi-Fi › ⓘ › Private Wi-Fi Address."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "airdrop",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "AirDrop: Receiving Off or Contacts Only",
+      "why": "Open AirDrop lets strangers nearby send you files or see your name.",
+      "path": [
+        "Settings",
+        "General",
+        "AirDrop"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to General › AirDrop."
+      ],
+      "level": 1,
+      "situations": [
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "keyboards-full-access",
+      "chapter": "network-and-identity",
+      "kind": "setting",
+      "title": "Deny \"Full Access\" to third-party keyboards",
+      "why": "A keyboard with full access can send what you type, including passwords, to its maker.",
+      "path": [
+        "Settings",
+        "General",
+        "Keyboard",
+        "Keyboards"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to General › Keyboard › Keyboards."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "ask-to-track",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Stop apps asking to track you",
+      "why": "Stops apps from asking to follow you across other apps and websites.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Tracking",
+        "Allow Apps to Request to Track"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Tracking › Allow Apps to Request to Track.",
+        "Turn it off."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "personalized-ads",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Turn off Apple personalized ads",
+      "why": "Apple uses your activity to choose ads. Turning this off limits that profile.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Apple Advertising"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Apple Advertising."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "analytics",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Stop sharing analytics",
+      "why": "Stops your phone sharing usage data with Apple and app makers.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Analytics & Improvements"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Analytics & Improvements."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "significant-locations",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Turn off Significant Locations",
+      "why": "Your phone keeps a history of places you visit often. Turning it off stops that history building up.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Location Services",
+        "System Services",
+        "Significant Locations"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Location Services › System Services › Significant Locations."
+      ],
+      "level": 2,
+      "situations": [
+        "protest",
+        "journalist"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "per-app-location",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Location: \"While Using\" or \"Never\", and Precise off",
+      "why": "Many apps don't need to know where you are all the time or exactly where.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Location Services",
+        "(each app)"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Location Services › (each app)."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "app-permissions-review",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Review camera, mic, photos, contacts, Bluetooth, local network",
+      "why": "Apps collect access over time. A review lets you take back what an app doesn't need.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "(each)"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › (each)."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "app-privacy-report",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Turn on App Privacy Report and look again in a week",
+      "why": "Shows which apps used your camera, mic, location or contacts, and which sites they contacted.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "App Privacy Report"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › App Privacy Report."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "paste-permission",
+      "chapter": "tracking-and-ads",
+      "kind": "setting",
+      "title": "Paste from other apps: Ask",
+      "why": "Apps can read your clipboard, which may hold passwords or private text. This makes them ask first.",
+      "path": [
+        "Settings",
+        "Apps",
+        "(app)",
+        "Paste from Other Apps"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › (app) › Paste from Other Apps."
+      ],
+      "level": 3,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "(app)",
+          "Paste from Other Apps"
+        ]
+      }
+    },
+    {
+      "id": "contact-key-verification",
+      "chapter": "messages-and-calls",
+      "kind": "setting",
+      "title": "Turn on iMessage Contact Key Verification",
+      "why": "Warns you if someone may be impersonating a person you message on iMessage.",
+      "path": [
+        "Settings",
+        "[your name]",
+        "Contact Key Verification"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to [your name] › Contact Key Verification."
+      ],
+      "level": 3,
+      "situations": [
+        "journalist"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "unknown-senders",
+      "chapter": "messages-and-calls",
+      "kind": "setting",
+      "title": "Filter unknown senders; silence unknown callers",
+      "why": "Sends texts from unknown numbers to a separate list and silences unknown callers, which cuts down phishing and spam.",
+      "path": [
+        "Settings",
+        "Apps",
+        "Messages / Phone"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Apps › Messages / Phone."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "Messages / Phone"
+        ]
+      }
+    },
+    {
+      "id": "sms-2fa",
+      "chapter": "messages-and-calls",
+      "kind": "education",
+      "title": "Move account 2FA off SMS where possible",
+      "why": "Text-message codes can be stolen by a SIM swap. App or key-based codes can't.",
+      "path": [],
+      "instructions": [
+        "For each important account, open its security settings.",
+        "Switch from text-message codes to an authenticator app or security key where it's offered."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "carrier-port-lock",
+      "chapter": "off-the-phone",
+      "kind": "setting",
+      "title": "Lock your number against SIM swaps / port-outs",
+      "why": "Stops someone moving your phone number to a SIM they control, which would let them receive your codes.",
+      "path": [
+        "Your carrier's app or account (e.g. number lock / SIM protection / account lock)"
+      ],
+      "instructions": [
+        "Open your carrier's app or sign in to your account online.",
+        "Find a setting called number lock, SIM protection or account lock, and turn it on."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "carrier-pin",
+      "chapter": "off-the-phone",
+      "kind": "setting",
+      "title": "Set a carrier account PIN",
+      "why": "A PIN on your carrier account makes it harder for someone to impersonate you and take over your number.",
+      "path": [
+        "Carrier account"
+      ],
+      "instructions": [
+        "Sign in to your carrier account.",
+        "Find the account PIN setting and choose a PIN you don't use anywhere else."
+      ],
+      "level": 1,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "sim-pin",
+      "chapter": "off-the-phone",
+      "kind": "setting",
+      "title": "Set a SIM PIN",
+      "why": "Locks the SIM itself, so a stolen SIM can't be used in another phone.",
+      "path": [
+        "Settings",
+        "Cellular",
+        "SIM PIN"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Cellular › SIM PIN."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "You need your carrier's default PIN first. Too many wrong tries locks the SIM until you get a PUK code from your carrier."
+    },
+    {
+      "id": "encrypted-local-backup",
+      "chapter": "off-the-phone",
+      "kind": "setting",
+      "title": "If backing up to a computer, encrypt the backup",
+      "why": "An unencrypted computer backup can expose your messages and health data to anyone with the file.",
+      "path": [
+        "Finder",
+        "iPhone",
+        "\"Encrypt local backup\""
+      ],
+      "instructions": [
+        "Connect your iPhone to your Mac and open Finder.",
+        "Select your iPhone and tick Encrypt local backup."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false
+    },
+    {
+      "id": "lockdown-mode",
+      "chapter": "high-risk-mode",
+      "kind": "setting",
+      "title": "Turn on Lockdown Mode",
+      "why": "An extreme protection mode for people likely to be targeted. It limits attack surface at the cost of some features.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Lockdown Mode"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Lockdown Mode."
+      ],
+      "level": 3,
+      "situations": [
+        "journalist"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "Link previews, some websites, attachments and FaceTime from unknown people stop working."
+    },
+    {
+      "id": "border-prep",
+      "chapter": "high-risk-mode",
+      "kind": "education",
+      "title": "Before crossing a border",
+      "why": "Phone searches at borders happen. A little preparation limits what's exposed. This is general information, not legal advice.",
+      "path": [],
+      "instructions": [
+        "Turn your phone off completely before you reach inspection.",
+        "Use a passcode, not Face ID, for the crossing.",
+        "Carry only what you need on the device."
+      ],
+      "level": 3,
+      "situations": [
+        "border"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "Not legal advice. Laws differ by country."
+    },
+    {
+      "id": "protest-prep",
+      "chapter": "high-risk-mode",
+      "kind": "education",
+      "title": "Before a protest",
+      "why": "Protests can mean lost, seized or searched phones. A few settings limit what's exposed. This is general information, not legal advice.",
+      "path": [],
+      "instructions": [
+        "Switch Face ID off and use a passcode only.",
+        "Turn off Location Services for the day.",
+        "Consider bringing a secondary phone."
+      ],
+      "level": 3,
+      "situations": [
+        "protest"
+      ],
+      "minIOS": "17.0",
+      "verify": "manual",
+      "offDevice": false,
+      "recheckAfterUpdate": false,
+      "tradeoff": "Not legal advice. Laws differ by place."
+    }
+  ]
+}
