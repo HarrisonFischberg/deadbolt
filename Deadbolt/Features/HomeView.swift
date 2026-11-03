@@ -15,6 +15,12 @@ struct HomeView: View {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
                     BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                     Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(.secondary)
+                    if let from = store.iosChange(current: UIDevice.current.systemVersion) {
+                        let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
+                        UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
+                                     recheck: { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) },
+                                     dismiss: { store.acknowledgeIOS(UIDevice.current.systemVersion) })
+                    }
                     ForEach(content.chapters) { ch in
                         let chSteps = steps.filter { $0.chapter == ch.id }
                         if !chSteps.isEmpty {
@@ -25,6 +31,7 @@ struct HomeView: View {
                     if steps.isEmpty { Text("No steps for this level on your iOS version.").foregroundStyle(.secondary) }
                 }.padding(DB.Space.xl) }
             }
+            .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
             .toolbar { ToolbarItem(placement: .topBarTrailing) {
                 Button { changingLevel = true } label: { Label("Change level", systemImage: "slider.horizontal.3") }
@@ -77,5 +84,24 @@ struct ChapterView: View {
     }
     private func label(_ s: ProgressStore.Status?) -> String {
         switch s { case .done: "done"; case .skipped: "skipped"; case .notApplicable: "doesn't apply"; case nil: "not done" }
+    }
+}
+
+struct UpdateBanner: View {
+    let from: String, to: String, count: Int
+    let recheck: () -> Void, dismiss: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: DB.Space.s) {
+            Text("iOS changed from \(from) to \(to)").font(.headline)
+            Text(count > 0 ? "Settings sometimes move or reset after an update. \(count) of your finished steps are worth a second look." : "Settings sometimes move or reset after an update. Nothing you've finished needs a re-check.")
+                .font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: DB.Space.s) {
+                if count > 0 { Button("Re-check \(count)", action: recheck).buttonStyle(DBButtonStyle()) }
+                Button("Dismiss", action: dismiss).buttonStyle(DBButtonStyle(kind: .secondary))
+            }
+        }
+        .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(DB.accentFill, lineWidth: 1))
+        .accessibilityElement(children: .contain)
     }
 }

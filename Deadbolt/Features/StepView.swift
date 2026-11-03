@@ -5,7 +5,8 @@ struct StepView: View {
     @Environment(\.dismiss) private var dismiss
     let steps: [Step]
     @State var index: Int
-    @State private var undo: (id: String, previous: ProgressStore.Entry?)?
+    @State private var undo: (id: String, previous: ProgressStore.Entry?, index: Int)?
+    private let checks: DeviceChecking = LiveDeviceChecks()
     @State private var undoTask: Task<Void, Never>?
 
     init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
@@ -19,6 +20,7 @@ struct StepView: View {
                 BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                 Text(s.title).font(.dbDisplay(.title)).tracking(-1)
                 Text(s.why).foregroundStyle(.secondary)
+                verifiedBadge
                 if s.kind == .setting { Breadcrumb(path: s.path(forMajor: Device.ios.major)) }
                 else { Label(s.kind == .offDevice ? "Done outside Settings" : "Good to know", systemImage: "info.circle").font(.footnote.weight(.semibold)).foregroundStyle(DB.accentText) }
                 VStack(alignment: .leading, spacing: DB.Space.s) {
@@ -36,7 +38,7 @@ struct StepView: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: DB.Space.s) {
                     if let u = undo {
-                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); undo = nil }.fontWeight(.semibold) }
+                        HStack { Text("Saved"); Spacer(); Button("Undo") { store.restore(u.id, to: u.previous); index = u.index; undo = nil }.fontWeight(.semibold) }
                             .padding(DB.Space.m).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
@@ -56,10 +58,21 @@ struct StepView: View {
         } }
     }
 
+    /// Live result for the few things iOS lets us check; nil means self-reported.
+    private var verified: Bool? { Verification.result(for: s, checks: checks, latestKnownIOS: ContentStore.shared.latestKnownIOS) }
+
+    @ViewBuilder private var verifiedBadge: some View {
+        switch verified {
+        case true?: Label("Checked on this iPhone: this looks good.", systemImage: "checkmark.seal.fill").font(.footnote.weight(.semibold)).foregroundStyle(DB.accentText)
+        case false?: Label(s.verify == .passcode ? "Checked on this iPhone: no passcode found." : "Checked on this iPhone: you may not be on the latest iOS this app knows about.", systemImage: "exclamationmark.triangle.fill").font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+        case nil: EmptyView()
+        }
+    }
+
     private func record(_ status: ProgressStore.Status) {
         let previous = store.entry(s.id)
         store.mark(s.id, status, ios: UIDevice.current.systemVersion)
-        withAnimation { undo = (s.id, previous) }
+        withAnimation { undo = (s.id, previous, index) }
         undoTask?.cancel()
         undoTask = Task { try? await Task.sleep(for: .seconds(6)); if !Task.isCancelled { withAnimation { undo = nil } } }
         if index < steps.count - 1 { index += 1 } else { dismiss() }

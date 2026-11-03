@@ -36,6 +36,7 @@ struct Step: Codable, Identifiable, Equatable {
 struct Catalog: Codable {
     let contentVersion: Int
     let verifiedOn: String?             // nil until paths are checked on a device
+    let latestKnownIOS: String?         // newest iOS this app version knows about; no network lookup
     let chapters: [Chapter]
     let steps: [Step]
 }

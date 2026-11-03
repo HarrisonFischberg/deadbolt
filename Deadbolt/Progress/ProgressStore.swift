@@ -45,6 +45,16 @@ final class ProgressStore {
 
     func doneCount(in steps: [Step]) -> Int { steps.filter { state.entries[$0.id] != nil }.count }
 
+    /// The iOS version we last saw, if it differs from `current`. nil on first launch or when unchanged.
+    func iosChange(current: String) -> String? {
+        guard let last = state.lastSeenIOS, last != current else { return nil }
+        return last
+    }
+    func acknowledgeIOS(_ current: String) { state.lastSeenIOS = current; save() }
+
+    /// Clears entries so those steps show as not done again.
+    func recheck(_ ids: [String]) { for id in ids { state.entries[id] = nil }; save() }
+
     func reset() { state = State(); save() }
 
     private func save() {

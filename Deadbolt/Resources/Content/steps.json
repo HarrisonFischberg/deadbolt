@@ -1,6 +1,7 @@
 {
   "contentVersion": 1,
   "verifiedOn": null,
+  "latestKnownIOS": "27.0",
   "chapters": [
     {
       "id": "lock-screen-and-passcode",
