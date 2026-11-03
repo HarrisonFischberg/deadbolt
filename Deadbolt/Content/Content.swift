@@ -84,3 +84,8 @@ struct ContentStore {
 
     func step(id: String) -> Step? { catalog.steps.first { $0.id == id } }
 }
+
+extension Step: Hashable { func hash(into h: inout Hasher) { h.combine(id) } }
+
+/// A step screen to push: the steps in its list and the one to open first.
+struct StepRoute: Hashable { let steps: [Step]; let start: Step }

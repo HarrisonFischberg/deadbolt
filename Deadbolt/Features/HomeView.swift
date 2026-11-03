@@ -6,6 +6,7 @@ struct HomeView: View {
     @State private var showingSettings = false
     @State private var query = ""
     @State private var celebrating: Chapter?
+    @State private var path = NavigationPath()
     private let content = ContentStore.shared
 
     private var level: Level { store.level ?? .everyday }
@@ -16,7 +17,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack { DB.paper.ignoresSafeArea()
                 ScrollView { LazyVStack(alignment: .leading, spacing: DB.Space.l) {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
@@ -50,6 +51,7 @@ struct HomeView: View {
             } }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
+            .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
             .sheet(isPresented: $changingLevel) { LevelPickerView(initial: level, isChanging: true) { changingLevel = false } }
         }
         .onChange(of: store.state.entries) { old, new in
@@ -57,7 +59,7 @@ struct HomeView: View {
         }
         .overlay {
             if let ch = celebrating {
-                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil }
+                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil; path = NavigationPath() }  // back to the main list
                     .transition(.opacity)
             }
         }
@@ -90,7 +92,7 @@ struct ChapterView: View {
     let chapter: Chapter, steps: [Step]
     var body: some View {
         List(steps) { s in
-            NavigationLink { StepView(steps: steps, start: s) } label: {
+            NavigationLink(value: StepRoute(steps: steps, start: s)) {
                 HStack {
                     Image(systemName: icon(store.entry(s.id)?.status)).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true)  // fixed size so the text keeps the room at large Dynamic Type
                     Text(s.title)
@@ -152,7 +154,7 @@ struct SearchResults: View {
             }.frame(maxWidth: .infinity).padding(.top, DB.Space.xxl)
         } else {
             ForEach(matches) { s in
-                NavigationLink { StepView(steps: matches, start: s) } label: {
+                NavigationLink(value: StepRoute(steps: matches, start: s)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).font(.headline).multilineTextAlignment(.leading)
                         Text(s.path.joined(separator: " › ")).font(.caption).foregroundStyle(DB.textSecondary)

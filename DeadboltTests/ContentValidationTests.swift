@@ -53,3 +53,12 @@ final class ContentValidationTests: XCTestCase {
         XCTAssertNil(IOSVersion("abc"))
     }
 }
+
+final class ContentCopyTests: XCTestCase {
+    func testTitlesHaveNoEmoji() {
+        let c = ContentStore.shared.catalog
+        for t in c.chapters.map(\.title) + c.steps.map(\.title) {
+            XCTAssertFalse(t.unicodeScalars.contains { $0.properties.isEmojiPresentation }, t)
+        }
+    }
+}
