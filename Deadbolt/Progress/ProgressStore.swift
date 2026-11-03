@@ -16,6 +16,8 @@ final class ProgressStore {
     private(set) var state: State
     /// Held briefly after a delete so the user can undo it. Never saved to disk.
     private(set) var deletedSnapshot: State?
+    /// After switching level: how many already-done steps carried over. Shown once on Home; never saved.
+    var carriedOverNote: Int?
     private let url: URL
 
     init(url: URL = ProgressStore.defaultURL) {

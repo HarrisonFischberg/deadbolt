@@ -38,7 +38,7 @@ struct StepView: View {
                 }
                 if let t = s.tradeoff { TradeoffNote(text: t) }
                 if typeSize.isAccessibilitySize { actions }
-                if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios)").font(.footnote).foregroundStyle(DB.textSecondary) }
+                if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios). This is your own note; DeadBolt can't confirm it.").font(.footnote).foregroundStyle(DB.textSecondary) }
             }.padding(DB.Space.xl) }
             .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
@@ -60,7 +60,7 @@ struct StepView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                     Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
-                    ViewThatFits {  // stack the buttons when large text won't fit side by side
+                    ViewThatFits(in: .horizontal) {  // stack the buttons when large text won't fit side by side
                         HStack(spacing: DB.Space.s) { skipButtons }
                         VStack(spacing: DB.Space.s) { skipButtons }
                     }

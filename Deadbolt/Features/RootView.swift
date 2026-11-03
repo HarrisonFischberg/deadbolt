@@ -2,12 +2,18 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(ProgressStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var choosingLevel = false   // true when the user went back from Home to change level
     var body: some View {
         Group {
             if !store.onboarded { WelcomeView() }
-            else if store.level == nil { LevelPickerView() }
-            else { HomeView() }
+            else if store.level == nil || choosingLevel {
+                LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { choosingLevel = false }
+                    .transition(.move(edge: .leading))
+            }
+            else { HomeView(onBack: { choosingLevel = true }).transition(.move(edge: .trailing)) }
         }
+        .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: choosingLevel)
         .tint(DB.accentFill)
         .overlay(alignment: .bottom) {
             if store.deletedSnapshot != nil {
@@ -50,25 +56,45 @@ struct LevelPickerView: View {
     init(initial: Level = .secure, isChanging: Bool = false, onDone: (() -> Void)? = nil) {
         _selected = State(initialValue: initial); self.isChanging = isChanging; self.onDone = onDone
     }
+
+    private var doneSoFar: Int { store.state.entries.values.filter { $0.status == .done }.count }
+
     var body: some View {
         ZStack { DB.paper.ignoresSafeArea()
-            ScrollView { VStack(alignment: .leading, spacing: DB.Space.xl) {
+            ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
+                if isChanging {
+                    Button { onDone?() } label: { Label("Back", systemImage: "chevron.left").font(.headline) }
+                        .frame(minHeight: DB.minTarget, alignment: .leading)
+                }
                 Image(systemName: "lock.shield.fill").font(.system(size: 56)).foregroundStyle(DB.accent).accessibilityHidden(true)
                 Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
                 Text("Select your security level").font(.dbDisplay()).tracking(-1.5).accessibilityAddTraits(.isHeader)
-                Text("Each level includes the one before it. You can change this later and your progress is kept.")
-                    .font(.subheadline).foregroundStyle(DB.textSecondary)
+                Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.textSecondary)
+                if isChanging {
+                    Label(doneSoFar > 0
+                          ? "Steps you've marked done (\(doneSoFar) so far) are kept as a guide. DeadBolt can't confirm your settings, so they aren't guaranteed."
+                          : "Anything you mark done is kept as a guide if you change level. DeadBolt can't confirm your settings, so it isn't guaranteed.",
+                          systemImage: "info.circle")
+                        .font(.footnote).foregroundStyle(DB.textSecondary)
+                }
                 VStack(spacing: DB.Space.m) {
                     ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
                 }.dbSpring(value: selected)
             }.padding(DB.Space.xl) }
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: DB.Space.s) {
-                    Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { store.setLevel(selected); onDone?() }
-                        .buttonStyle(DBButtonStyle())
-                    if isChanging { Button("Cancel") { onDone?() }.buttonStyle(DBButtonStyle(kind: .secondary)) }
-                }.padding(DB.Space.xl).background(DB.paper)
+                Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { choose() }
+                    .buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)
             }
         }
+    }
+
+    private func choose() {
+        let changed = store.level != nil && store.level != selected
+        store.setLevel(selected)
+        if changed {
+            let carried = ContentStore.shared.steps(level: selected, ios: Device.ios).filter { store.entry($0.id)?.status == .done }.count
+            store.carriedOverNote = carried > 0 ? carried : nil
+        }
+        onDone?()
     }
 }

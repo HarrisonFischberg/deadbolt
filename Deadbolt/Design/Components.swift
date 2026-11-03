@@ -23,33 +23,62 @@ struct DBButtonStyle: ButtonStyle {
     }
 }
 
-/// Level choice card: unselected, selected.
+/// Level choice card. Each level has its own look: Everyday is light and casual, Secure is bold blue,
+/// Lockdown is a dark warning card because it is the most restrictive.
 struct LevelCard: View {
     let level: Level
     let isSelected: Bool
     let action: () -> Void
+
+    private var onColour: Bool { level != .everyday }
+    private var text: Color { onColour ? .white : .primary }
+    private var secondary: Color { onColour ? .white.opacity(0.92) : DB.textSecondary }
+
+    private var background: AnyShapeStyle {
+        switch level {
+        case .everyday: AnyShapeStyle(DB.card)
+        case .secure: AnyShapeStyle(LinearGradient(colors: [DB.accentFill, DB.accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+        case .lockdown: AnyShapeStyle(LinearGradient(colors: [DB.lockdownTop, DB.lockdownBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+    }
+    private var ring: Color {
+        switch level { case .everyday: DB.accentFill; case .secure: .white; case .lockdown: DB.warning }
+    }
+    private var iconBackground: Color {
+        switch level { case .everyday: DB.accent.opacity(0.14); case .secure: .white.opacity(0.2); case .lockdown: DB.warningFill }
+    }
+    private var iconColour: Color { level == .everyday ? DB.accentText : .white }
+    private var badgeColour: Color { level == .lockdown ? DB.warning : (level == .secure ? .white.opacity(0.92) : DB.accentText) }
+
     var body: some View {
         Button(action: action) {
-            HStack(spacing: DB.Space.l) {
-                Image(systemName: isSelected ? "lock.fill" : "lock.open").font(.title2)
-                    .frame(width: DB.minTarget, height: DB.minTarget)
-                    .background(isSelected ? DB.accentFill : .clear, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
-                    .foregroundStyle(isSelected ? Color.white : DB.accentText)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(level.name).font(.title3.weight(.heavy))
-                    Text(level.blurb).font(.footnote).foregroundStyle(DB.textSecondary).multilineTextAlignment(.leading)
+            HStack(alignment: .center, spacing: DB.Space.l) {
+                Image(systemName: level.symbol).font(.system(size: level == .everyday ? 22 : 26, weight: level == .everyday ? .regular : .bold))
+                    .frame(width: 52, height: 52)
+                    .background(iconBackground, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
+                    .foregroundStyle(iconColour)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(level.badge).font(.caption2.monospaced().weight(.bold)).tracking(1).foregroundStyle(badgeColour)
+                    Text(level.name).font(level == .everyday ? .title3.weight(.semibold) : .title2.weight(.black)).foregroundStyle(text)
+                    Text(level.blurb).font(.footnote).foregroundStyle(secondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: DB.Space.s)
-                Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(DB.textSecondary)
+                VStack(alignment: .trailing, spacing: DB.Space.s) {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").font(.title3)
+                        .foregroundStyle(isSelected ? ring : (onColour ? .white.opacity(0.6) : Color.primary.opacity(0.3)))
+                    Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(secondary)
+                }
             }
             .padding(DB.Space.l)
-            .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
-            .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(isSelected ? DB.accentFill : Color.primary.opacity(0.1), lineWidth: isSelected ? 2 : 1))
-            .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
+            .background(background, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+            .overlay(RoundedRectangle(cornerRadius: DB.Radius.card)
+                .stroke(isSelected ? ring : (level == .lockdown ? DB.warning.opacity(0.5) : (onColour ? Color.white.opacity(0.25) : Color.primary.opacity(0.1))),
+                        lineWidth: isSelected ? 3 : 1))
+            .shadow(color: (level == .lockdown ? DB.warningFill : level == .secure ? DB.accentFill : .black).opacity(isSelected ? 0.35 : 0.08), radius: isSelected ? 14 : 8, y: 4)
         }
-        .buttonStyle(.plain).foregroundStyle(.primary)
+        .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint("Selects the \(level.name) level, about \(level.minutes) minutes")
+        .accessibilityLabel("\(level.name), \(level.badge.lowercased()). \(level.blurb) About \(level.minutes) minutes.")
     }
 }
 

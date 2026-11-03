@@ -21,6 +21,12 @@ enum DB {
     static let card = dynamic(light: UIColor.white,                                                  // #FFFFFF
                               dark: UIColor(red: 0.082, green: 0.125, blue: 0.212, alpha: 1))   // #152036
 
+    /// Lockdown: dark card with a warning orange. Orange on this dark is 8:1; white on it is 15:1.
+    static let lockdownTop = Color(red: 0.11, green: 0.06, blue: 0.05)      // #1C100D
+    static let lockdownBottom = Color(red: 0.20, green: 0.08, blue: 0.06)   // #331410
+    static let warning = Color(red: 1.0, green: 0.54, blue: 0.36)           // #FF8A5B
+    static let warningFill = Color(red: 0.93, green: 0.25, blue: 0.12)      // #ED401F
+
     /// Secondary text. iOS's built-in secondary grey is 3.2:1 on our paper (fails AA); these are 6.7:1 or better.
     static let textSecondary = dynamic(light: UIColor(red: 0.302, green: 0.341, blue: 0.412, alpha: 1),   // #4D5769
                                        dark: UIColor(red: 0.663, green: 0.706, blue: 0.776, alpha: 1))    // #A9B4C6

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(ProgressStore.self) private var store
-    @State private var changingLevel = false
+    let onBack: () -> Void
     @State private var showingSettings = false
     @State private var query = ""
     @State private var celebrating: Chapter?
@@ -23,6 +23,9 @@ struct HomeView: View {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
                     BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                     Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(DB.textSecondary)
+                    if let n = store.carriedOverNote {
+                        CarryOverNote(count: n) { store.carriedOverNote = nil }
+                    }
                     if let from = store.iosChange(current: UIDevice.current.systemVersion) {
                         let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
                         UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
@@ -46,13 +49,14 @@ struct HomeView: View {
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, prompt: "Search steps")
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { changingLevel = true } label: { Label("Change level", systemImage: "slider.horizontal.3") }
                 Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Button(action: onBack) { Label("Change level", systemImage: "chevron.left") }
             } }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
-            .sheet(isPresented: $changingLevel) { LevelPickerView(initial: level, isChanging: true) { changingLevel = false } }
         }
         .onChange(of: store.state.entries) { old, new in
             if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) { celebrating = ch }
@@ -163,5 +167,21 @@ struct SearchResults: View {
                 }.buttonStyle(.plain)
             }
         }
+    }
+}
+
+struct CarryOverNote: View {
+    let count: Int
+    let dismiss: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: DB.Space.s) {
+            Label("Kept from before", systemImage: "arrow.triangle.2.circlepath").font(.headline)
+            Text("\(count == 1 ? "1 step you marked done is" : "\(count) steps you marked done are") carried over as a guide. DeadBolt can't confirm your settings, so double-check anything that matters.")
+                .font(.footnote).foregroundStyle(DB.textSecondary)
+            Button("Got it", action: dismiss).buttonStyle(DBButtonStyle(kind: .secondary))
+        }
+        .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(DB.accentFill, lineWidth: 1))
+        .accessibilityElement(children: .contain)
     }
 }

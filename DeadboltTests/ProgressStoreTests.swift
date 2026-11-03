@@ -122,3 +122,14 @@ final class CompletionTests: XCTestCase {
         XCTAssertNil(Completion.newlyCompleted(chapters: chapters, steps: [], old: [:], new: [:]))
     }
 }
+
+final class LevelSwitchTests: XCTestCase {
+    func testChangingLevelKeepsProgress() {
+        let s = ProgressStore(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json"))
+        s.setLevel(.everyday); s.mark("auto-lock", .done, ios: "18.0"); s.mark("airdrop", .skipped, ios: "18.0")
+        s.setLevel(.lockdown)
+        XCTAssertEqual(s.entry("auto-lock")?.status, .done)
+        XCTAssertEqual(s.entry("airdrop")?.status, .skipped)
+        XCTAssertEqual(s.level, .lockdown)
+    }
+}
