@@ -54,13 +54,13 @@ struct LevelCard: View {
         Button(action: action) {
             HStack(alignment: .center, spacing: DB.Space.l) {
                 Image(systemName: level.symbol).font(.system(size: level == .everyday ? 22 : 26, weight: level == .everyday ? .regular : .bold))
-                    .frame(width: 52, height: 52)
+                    .frame(width: 48, height: 48)
                     .background(iconBackground, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
                     .foregroundStyle(iconColour)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(level.badge).font(.caption2.monospaced().weight(.bold)).tracking(1).foregroundStyle(badgeColour)
                     Text(level.name).font(level == .everyday ? .title3.weight(.semibold) : .title2.weight(.black)).foregroundStyle(text)
-                    Text(level.blurb).font(.footnote).foregroundStyle(secondary).multilineTextAlignment(.leading)
+                    Text(level.blurb).font(.footnote).foregroundStyle(secondary).multilineTextAlignment(.leading).lineLimit(2)
                 }
                 Spacer(minLength: DB.Space.s)
                 VStack(alignment: .trailing, spacing: DB.Space.s) {
@@ -69,7 +69,7 @@ struct LevelCard: View {
                     Text("~\(level.minutes) MIN").font(.caption2.monospaced()).foregroundStyle(secondary)
                 }
             }
-            .padding(DB.Space.l)
+            .padding(DB.Space.m)
             .background(background, in: RoundedRectangle(cornerRadius: DB.Radius.card))
             .overlay(RoundedRectangle(cornerRadius: DB.Radius.card)
                 .stroke(isSelected ? ring : (level == .lockdown ? DB.warning.opacity(0.5) : (onColour ? Color.white.opacity(0.25) : Color.primary.opacity(0.1))),

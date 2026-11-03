@@ -59,28 +59,36 @@ struct LevelPickerView: View {
 
     private var doneSoFar: Int { store.state.entries.values.filter { $0.status == .done }.count }
 
+    /// Everything on the screen. Shown on one page when it fits; scrolls only on small phones or very large text.
+    private var content: some View {
+        VStack(alignment: .leading, spacing: DB.Space.m) {
+            if isChanging {
+                Button { onDone?() } label: { Label("Back", systemImage: "chevron.left").font(.headline) }
+                    .frame(minHeight: DB.minTarget, alignment: .leading)
+            }
+            Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
+            Text("Select your security level").font(.dbDisplay(.title)).tracking(-1).accessibilityAddTraits(.isHeader)
+            Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.textSecondary)
+            if isChanging {
+                Label(doneSoFar > 0
+                      ? "Steps you've marked done (\(doneSoFar)) are kept as a guide. DeadBolt can't confirm them, so they aren't guaranteed."
+                      : "Anything you mark done is kept as a guide if you change level. DeadBolt can't confirm it, so it isn't guaranteed.",
+                      systemImage: "info.circle")
+                    .font(.footnote).foregroundStyle(DB.textSecondary)
+            }
+            VStack(spacing: DB.Space.m) {
+                ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
+            }.dbSpring(value: selected).padding(.top, DB.Space.xs)
+        }
+        .padding(.horizontal, DB.Space.xl).padding(.vertical, DB.Space.l)
+    }
+
     var body: some View {
         ZStack { DB.paper.ignoresSafeArea()
-            ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
-                if isChanging {
-                    Button { onDone?() } label: { Label("Back", systemImage: "chevron.left").font(.headline) }
-                        .frame(minHeight: DB.minTarget, alignment: .leading)
-                }
-                Image(systemName: "lock.shield.fill").font(.system(size: 56)).foregroundStyle(DB.accent).accessibilityHidden(true)
-                Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
-                Text("Select your security level").font(.dbDisplay()).tracking(-1.5).accessibilityAddTraits(.isHeader)
-                Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.textSecondary)
-                if isChanging {
-                    Label(doneSoFar > 0
-                          ? "Steps you've marked done (\(doneSoFar) so far) are kept as a guide. DeadBolt can't confirm your settings, so they aren't guaranteed."
-                          : "Anything you mark done is kept as a guide if you change level. DeadBolt can't confirm your settings, so it isn't guaranteed.",
-                          systemImage: "info.circle")
-                        .font(.footnote).foregroundStyle(DB.textSecondary)
-                }
-                VStack(spacing: DB.Space.m) {
-                    ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
-                }.dbSpring(value: selected)
-            }.padding(DB.Space.xl) }
+            ViewThatFits(in: .vertical) {
+                content.frame(maxHeight: .infinity, alignment: .top)
+                ScrollView { content }
+            }
             .safeAreaInset(edge: .bottom) {
                 Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { choose() }
                     .buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)
