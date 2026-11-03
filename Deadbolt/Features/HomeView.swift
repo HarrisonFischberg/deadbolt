@@ -59,11 +59,15 @@ struct HomeView: View {
             .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
         }
         .onChange(of: store.state.entries) { old, new in
-            if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) { celebrating = ch }
+            if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) {
+                var t = Transaction(); t.disablesAnimations = true   // straight to the main list, no pop animation showing the prior page
+                withTransaction(t) { path = NavigationPath() }
+                celebrating = ch
+            }
         }
         .overlay {
             if let ch = celebrating {
-                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil; path = NavigationPath() }  // back to the main list
+                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil }
                     .transition(.opacity)
             }
         }

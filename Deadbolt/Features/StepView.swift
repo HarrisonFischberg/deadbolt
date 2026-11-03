@@ -85,7 +85,11 @@ struct StepView: View {
 
     private func record(_ status: ProgressStore.Status) {
         let previous = store.entry(s.id)
+        let before = store.state.entries
         store.mark(s.id, status, ios: UIDevice.current.systemVersion)
+        // Finishing a chapter: Home jumps straight to the main list and shows the pop-up, so don't also advance or pop here.
+        let levelSteps = ContentStore.shared.steps(level: store.level ?? .everyday, ios: Device.ios)
+        if Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: before, new: store.state.entries) != nil { return }
         withAnimation { undo = (s.id, previous, index) }
         AccessibilityNotification.Announcement("Saved. Undo is available.").post()
         undoTask?.cancel()
