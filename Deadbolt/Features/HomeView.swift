@@ -5,6 +5,7 @@ struct HomeView: View {
     @State private var changingLevel = false
     @State private var showingSettings = false
     @State private var query = ""
+    @State private var celebrating: Chapter?
     private let content = ContentStore.shared
 
     private var level: Level { store.level ?? .everyday }
@@ -50,6 +51,15 @@ struct HomeView: View {
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .sheet(isPresented: $changingLevel) { LevelPickerView(initial: level, isChanging: true) { changingLevel = false } }
+        }
+        .onChange(of: store.state.entries) { old, new in
+            if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) { celebrating = ch }
+        }
+        .overlay {
+            if let ch = celebrating {
+                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil }
+                    .transition(.opacity)
+            }
         }
     }
 }

@@ -99,3 +99,26 @@ final class PrivacyTests: XCTestCase {
         XCTAssertNotNil(Bundle.main.url(forResource: "privacy-policy", withExtension: "md"))
     }
 }
+
+final class CompletionTests: XCTestCase {
+    private func entry() -> ProgressStore.Entry { .init(status: .done, date: Date(), ios: "18.0") }
+    private func step(_ id: String, _ ch: String) -> Step {
+        let s = ContentStore.shared.catalog.steps[0]
+        return Step(id: id, chapter: ch, kind: s.kind, title: id, why: "w", path: ["Settings"], pathByMajor: nil, instructions: ["i"],
+                    tradeoff: nil, level: 1, situations: [], minIOS: "17.0", verify: .manual, offDevice: false, recheckAfterUpdate: false)
+    }
+    private let chapters = [Chapter(id: "a", title: "A", summary: "", order: 1), Chapter(id: "b", title: "B", summary: "", order: 2), Chapter(id: "empty", title: "E", summary: "", order: 3)]
+
+    func testFiresWhenLastStepIsHandled() {
+        let steps = [step("a1", "a"), step("a2", "a"), step("b1", "b")]
+        XCTAssertNil(Completion.newlyCompleted(chapters: chapters, steps: steps, old: [:], new: ["a1": entry()]))
+        XCTAssertEqual(Completion.newlyCompleted(chapters: chapters, steps: steps, old: ["a1": entry()], new: ["a1": entry(), "a2": entry()])?.id, "a")
+    }
+
+    func testDoesNotRefireOrCountEmptyChapters() {
+        let steps = [step("a1", "a")]
+        let done = ["a1": entry()]
+        XCTAssertNil(Completion.newlyCompleted(chapters: chapters, steps: steps, old: done, new: done))
+        XCTAssertNil(Completion.newlyCompleted(chapters: chapters, steps: [], old: [:], new: [:]))
+    }
+}
