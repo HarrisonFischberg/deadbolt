@@ -17,7 +17,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack { DB.paper.ignoresSafeArea()
-                ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
+                ScrollView { LazyVStack(alignment: .leading, spacing: DB.Space.l) {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
                     BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                     Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(DB.textSecondary)

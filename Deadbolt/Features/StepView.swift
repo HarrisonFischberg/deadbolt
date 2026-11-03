@@ -10,6 +10,7 @@ struct StepView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .footnote) private var badge: CGFloat = 24
     @State private var undoTask: Task<Void, Never>?
+    @AccessibilityFocusState private var titleFocused: Bool
 
     init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
 
@@ -21,6 +22,7 @@ struct StepView: View {
                 Text("STEP \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.accentText)
                 BoltProgress(done: store.doneCount(in: steps), total: steps.count)
                 Text(s.title).font(.dbDisplay(.title)).tracking(-1)
+                    .accessibilityAddTraits(.isHeader).accessibilityFocused($titleFocused)
                 Text(s.why).foregroundStyle(DB.textSecondary)
                 verifiedBadge
                 if s.kind == .setting { Breadcrumb(path: s.path(forMajor: Device.ios.major)) }
@@ -41,6 +43,7 @@ struct StepView: View {
             .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
         .sensoryFeedback(.success, trigger: store.entry(s.id)?.status == .done)
+        .onChange(of: index) { _, _ in titleFocused = true }  // keep VoiceOver on the new step
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
             Button { index -= 1 } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
@@ -84,8 +87,9 @@ struct StepView: View {
         let previous = store.entry(s.id)
         store.mark(s.id, status, ios: UIDevice.current.systemVersion)
         withAnimation { undo = (s.id, previous, index) }
+        AccessibilityNotification.Announcement("Saved. Undo is available.").post()
         undoTask?.cancel()
-        undoTask = Task { try? await Task.sleep(for: .seconds(6)); if !Task.isCancelled { withAnimation { undo = nil } } }
+        undoTask = Task { try? await Task.sleep(for: .seconds(8)); if !Task.isCancelled { withAnimation { undo = nil } } }
         if index < steps.count - 1 { index += 1 } else { dismiss() }
     }
 
