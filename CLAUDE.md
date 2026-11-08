@@ -11,4 +11,4 @@ Non-negotiables:
 - **Honest copy:** "hardened"/"tightened", never "secure"/"unhackable"; state trade-offs; border/protest guidance is "not legal advice".
 - Step `id`s are permanent (saved progress is keyed on them). Don't rename them.
 - Settings paths in `docs/CONTENT.md` are unverified drafts. Mark anything you verify with the iOS version you checked it on.
-- Design (decided 2026-11-02, replaces the studio terracotta look): iPhone-like blue. White/blue in light mode, navy/blue in dark mode, bold type, mono labels, shield-lock icon, springy motion, haptics. Tokens in `Deadbolt/Design/Theme.swift`, rules in `DESIGN.md`. Respect Reduce Motion and Dynamic Type.
+- Design (decided 2026-11-08): **Vault Indigo** is the default theme (main #2E4BA8, accent #A8352E, supporting #535E83). The 2026-11-02 iPhone-like blue stays as the **Classic Blue** option in Settings. Appearance is Match System (default) / Light / Dark. Both themes: bold type, mono labels, shield-lock icon, springy motion, haptics. Tokens in `Deadbolt/Design/Theme.swift`, rules in `DESIGN.md`. Respect Reduce Motion and Dynamic Type.

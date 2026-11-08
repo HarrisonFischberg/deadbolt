@@ -1,6 +1,6 @@
 ---
 name: DeadBolt
-description: A calm, serious iPhone security walkthrough in iPhone white-and-blue, with a navy dark mode.
+description: A calm, serious iPhone security walkthrough. Vault Indigo by default, Classic Blue as an option, each with light and dark modes.
 colors:
   accent: "#3C7AF6"
   accent-fill: "#0A5FE0"
@@ -38,7 +38,17 @@ spacing:
 
 Calm and serious, like a well-made iPhone app. White and blue in light mode, deep navy in dark mode. Heavy tight headlines, mono labels for step counters and Settings paths, one shield-lock icon. It never claims your phone is safe; it shows you what to do.
 
-## Colors
+## Themes
+Two themes, picked in Settings (default **Vault Indigo**). Appearance is Match System (the default), Light or Dark. Tokens live in `Palette` in `Deadbolt/Design/Theme.swift`; views read them through `DB.*`, and RootView rebuilds the screen when the theme changes.
+
+### Vault Indigo (default)
+Built from one main colour: the accent is the main hue turned 137.5°, the supporting shade is the main at 40% saturation.
+- **Indigo** (#2E4BA8): primary buttons, headers, selected states. White on it is 7.8:1. Icons in dark mode use #8EA2E6.
+- **Brick** (#A8352E): needs-attention outlines only (iOS changed, guide cautions). Never decoration.
+- **Slate** (#535E83): secondary text in light mode (5.9:1 on paper), dividers and swatches.
+- **Paper** #F3F4FA / #12162B, **Card** #FFFFFF / #1D2342, accent text #2E4BA8 / #B9C6F2.
+
+### Classic Blue (the original look, below)
 - **Fill blue** (#0A5FE0): primary buttons and selected states. White text on it is 5.6:1.
 - **Bright blue** (#3C7AF6): icons and large moments only.
 - **Light blue** (#76A7FF): accent text on navy.

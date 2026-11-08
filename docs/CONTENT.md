@@ -8,6 +8,8 @@ Legend: **L1** Everyday · **L2** Private · **L3** Lockdown · ✅ auto-verifia
 
 Situation tags: `travel`, `border`, `protest`, `journalist`, `access` (someone may have access to my phone)
 
+Each tag except `travel` has a **situation guide** in `steps.json` (`situations`): an ordered list of step ids shown from Home, any level. A test fails if a tagged step is missing from its guide. The `access` guide leads with Safety Check, shows a caution first and has no progress bar.
+
 ---
 
 ## Chapter 1: Lock screen & passcode

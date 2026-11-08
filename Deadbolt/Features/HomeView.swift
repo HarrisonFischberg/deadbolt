@@ -3,7 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @Environment(ProgressStore.self) private var store
     let onBack: () -> Void
-    @State private var showingSettings = false
+    let onSettings: () -> Void
     @State private var query = ""
     @State private var celebrating: Chapter?
     @State private var path = NavigationPath()
@@ -34,7 +34,11 @@ struct HomeView: View {
                     }
                     if !query.isEmpty {
                         SearchResults(matches: matches, query: query)
-                    } else { ForEach(content.chapters) { ch in
+                    } else {
+                    SituationGuideGrid(guides: content.guides)
+                    Text("CHAPTERS").font(.dbLabel).tracking(1).foregroundStyle(DB.textSecondary).padding(.top, DB.Space.s)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(content.chapters) { ch in
                         let chSteps = steps.filter { $0.chapter == ch.id }
                         if !chSteps.isEmpty {
                             NavigationLink(value: ch) { ChapterRow(chapter: ch, done: store.doneCount(in: chSteps), total: chSteps.count) }
@@ -49,13 +53,13 @@ struct HomeView: View {
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
             .searchable(text: $query, prompt: "Search steps")
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                Button(action: onSettings)  { Label("Settings", systemImage: "gearshape") }
             }
             ToolbarItem(placement: .topBarLeading) {
                 Button(action: onBack) { Label("Change level", systemImage: "chevron.left") }
             } }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
+            .navigationDestination(for: SituationGuide.self) { SituationGuideView(guide: $0) }
             .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
         }
         .onChange(of: store.state.entries) { old, new in
@@ -146,7 +150,7 @@ struct UpdateBanner: View {
             }
         }
         .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(DB.accentFill, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: DB.Radius.card).stroke(DB.attention, lineWidth: 1))
         .accessibilityElement(children: .contain)
     }
 }

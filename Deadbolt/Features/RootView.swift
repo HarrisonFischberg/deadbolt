@@ -4,6 +4,9 @@ struct RootView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var choosingLevel = false   // true when the user went back from Home to change level
+    @State private var showingSettings = false
+    @AppStorage(ThemeChoice.storageKey) private var theme: ThemeChoice = .default
+    @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     var body: some View {
         Group {
             if !store.onboarded { WelcomeView() }
@@ -11,10 +14,13 @@ struct RootView: View {
                 LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { choosingLevel = false }
                     .transition(.move(edge: .leading))
             }
-            else { HomeView(onBack: { choosingLevel = true }).transition(.move(edge: .trailing)) }
+            else { HomeView(onBack: { choosingLevel = true }, onSettings: { showingSettings = true }).transition(.move(edge: .trailing)) }
         }
         .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: choosingLevel)
+        .id(theme)   // theme colours are read when views are built, so rebuild everything below when the theme changes
         .tint(DB.accentFill)
+        .sheet(isPresented: $showingSettings) { SettingsView() }   // outside .id so changing the theme keeps Settings open
+        .onChange(of: appearance, initial: true) { _, new in new.apply() }
         .overlay(alignment: .bottom) {
             if store.deletedSnapshot != nil {
                 HStack { Text("All data deleted"); Spacer(); Button("Undo") { store.undoReset() }.fontWeight(.semibold) }
