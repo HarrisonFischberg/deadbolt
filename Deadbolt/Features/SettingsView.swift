@@ -18,6 +18,7 @@ struct SettingsView: View {
                     }
                     Button(role: .destructive) { store.reset(); dismiss() } label: { Label("Delete all my data", systemImage: "trash") }
                 } header: { Text("Your data") } footer: { Text("Deleting removes your level and progress. You can undo for a few seconds.") }
+                SendDebugLogsSection()
                 Section {
                     NavigationLink("Privacy policy") { PolicyView() }
                     LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
