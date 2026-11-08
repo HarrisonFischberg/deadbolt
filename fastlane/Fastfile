@@ -1,0 +1,82 @@
+# DeadBolt: TestFlight and App Store lanes. Run through ../release.sh; see release/README.md.
+# Auth: App Store Connect API key from ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (never in git).
+# Signing: archive with the Apple Development identity, export with Config/ExportOptions-AppStore.plist
+# and -allowProvisioningUpdates plus the API key (Xcode uses a cloud-managed distribution certificate).
+# Listing, age rating and screenshots go in store/ios/ (deliver layout); they don't exist yet.
+skip_docs
+default_platform(:ios)
+
+ROOT = File.expand_path("..", __dir__)
+PBXPROJ = "#{ROOT}/Deadbolt.xcodeproj/project.pbxproj"
+STORE = "#{ROOT}/store/ios"
+
+platform :ios do
+  before_all do
+    app_store_connect_api_key(key_id: ENV.fetch("ASC_KEY_ID"), issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+                              key_filepath: File.expand_path(ENV.fetch("ASC_KEY_PATH")))
+  end
+
+  desc "Next build number, archive, upload to TestFlight (live:false archives only)"
+  lane :beta do |options|
+    n = archive_and_upload(options[:live].to_s == "true")
+    UI.success("TestFlight: https://appstoreconnect.apple.com/apps/#{asc_app.id}/testflight (build #{n})") if options[:live].to_s == "true"
+  end
+
+  desc "beta, then push store/ios and submit for review with automatic release (live:false archives only)"
+  lane :release do |options|
+    live = options[:live].to_s == "true"
+    %w[metadata/en-US/description.txt metadata/en-US/privacy_url.txt metadata/en-US/support_url.txt age-rating.json].each do |f|
+      UI.user_error!("store/ios/#{f} is missing: the App Store listing isn't written yet") unless File.size?("#{STORE}/#{f}")
+    end
+    n = archive_and_upload(live)
+    next UI.message("dry run: would submit #{app_version_string} (#{n}) with store/ios") unless live
+    FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
+      app_id: asc_app.id, platform: "IOS", app_version: app_version_string, build_version: n.to_s, poll_interval: 30,
+      return_spaceship_testflight_build: false # the legacy TestFlight object needs an Apple ID login, not an API key
+    )
+    deliver(
+      app_version: app_version_string,
+      build_number: n.to_s,
+      skip_binary_upload: true,
+      metadata_path: "#{STORE}/metadata",
+      screenshots_path: "#{STORE}/screenshots",
+      app_rating_config_path: "#{STORE}/age-rating.json",
+      overwrite_screenshots: true,
+      force: true,
+      submit_for_review: true,
+      automatic_release: true,
+      precheck_include_in_app_purchases: false,
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
+    )
+    UI.success("#{app_version_string} (#{n}) is waiting for review: https://appstoreconnect.apple.com/apps/#{asc_app.id}/distribution, " \
+               "live at https://apps.apple.com/app/id#{asc_app.id} once approved")
+  end
+end
+
+def asc_app
+  Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)) ||
+    UI.user_error!("No App Store Connect record for com.harrisonfischberg.deadbolt yet. Harold creates it once the " \
+                   "name is cleared (docs/launch-blockers.md): Apps > + > New App, iOS, this bundle ID.")
+end
+
+def app_version_string
+  File.read(PBXPROJ)[/MARKETING_VERSION = ([\d.]+);/, 1]
+end
+
+# Archives with the next build number (passed to xcodebuild, the project file is left alone) and uploads unless upload is false.
+def archive_and_upload(upload)
+  asc_app # stop before archiving: without a record there is nothing to upload to
+  n = [File.read(PBXPROJ).scan(/CURRENT_PROJECT_VERSION = (\d+);/).flatten.map(&:to_i).max,
+       latest_testflight_build_number(initial_build_number: 0).to_i].max + 1
+  auth = ["-allowProvisioningUpdates", "-authenticationKeyPath", File.expand_path(ENV.fetch("ASC_KEY_PATH")),
+          "-authenticationKeyID", ENV.fetch("ASC_KEY_ID"), "-authenticationKeyIssuerID", ENV.fetch("ASC_ISSUER_ID")]
+  archive = "#{ROOT}/build/Deadbolt-#{app_version_string}-#{n}.xcarchive"
+  sh("xcodebuild", "-project", "#{ROOT}/Deadbolt.xcodeproj", "-scheme", "Deadbolt", "-configuration", "Release",
+     "-destination", "generic/platform=iOS", "-archivePath", archive, *auth, "CURRENT_PROJECT_VERSION=#{n}", "archive", "-quiet")
+  UI.success("archived #{app_version_string} (#{n}): #{archive}")
+  return n unless upload
+  sh("xcodebuild", "-exportArchive", "-archivePath", archive, "-exportPath", "#{ROOT}/build/export-#{n}",
+     "-exportOptionsPlist", "#{ROOT}/Config/ExportOptions-AppStore.plist", *auth)
+  UI.success("uploaded #{app_version_string} (#{n})")
+  n
+end
