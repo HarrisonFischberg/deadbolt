@@ -23,6 +23,7 @@ struct RootView: View {
         // large title and a glass toolbar) sideways left its bar and title drawn over the picker mid-animation.
         .fullScreenCover(isPresented: $choosingLevel) {
             LevelPickerView(initial: store.level ?? .secure, isChanging: true) { choosingLevel = false }
+                .tint(DB.accentText)   // presentations don't inherit the root tint, so Close fell back to system blue
         }
         .onChange(of: appearance, initial: true) { _, new in new.apply() }
         .overlay(alignment: .bottom) {
