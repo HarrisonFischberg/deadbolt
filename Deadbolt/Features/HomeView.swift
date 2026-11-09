@@ -2,11 +2,10 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(ProgressStore.self) private var store
-    let onBack: () -> Void
+    @Binding var path: NavigationPath   // the shared stack owned by RootView: [Home, ...]
     let onSettings: () -> Void
     @State private var query = ""
     @State private var celebrating: Chapter?
-    @State private var path = NavigationPath()
     private let content = ContentStore.shared
 
     private var level: Level { store.level ?? .everyday }
@@ -17,7 +16,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        Group {
             ZStack { DB.paper.ignoresSafeArea()
                 ScrollView { LazyVStack(alignment: .leading, spacing: DB.Space.l) {
                     Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
@@ -56,8 +55,9 @@ struct HomeView: View {
                 Button(action: onSettings)  { Label("Settings", systemImage: "gearshape") }
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button(action: onBack) { Label("Change level", systemImage: "shield.lefthalf.filled") }
+                Button { path.removeLast(path.count) } label: { Label("Home", systemImage: "house") }
             } }
+            .navigationBarBackButtonHidden()
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .navigationDestination(for: SituationGuide.self) { SituationGuideView(guide: $0) }
             .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
@@ -65,7 +65,7 @@ struct HomeView: View {
         .onChange(of: store.state.entries) { old, new in
             if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) {
                 var t = Transaction(); t.disablesAnimations = true   // straight to the main list, no pop animation showing the prior page
-                withTransaction(t) { path = NavigationPath() }
+                withTransaction(t) { path = NavigationPath([HomeRoute()]) }
                 celebrating = ch
             }
         }
