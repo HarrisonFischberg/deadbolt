@@ -51,12 +51,12 @@ struct HomeView: View {
             }
             .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
-            .searchable(text: $query, prompt: "Search steps")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search steps")   // at the top, under the title; the default bottom placement floated over the chapter cards
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(action: onSettings)  { Label("Settings", systemImage: "gearshape") }
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button(action: onBack) { Label("Change level", systemImage: "chevron.left") }
+                Button(action: onBack) { Label("Change level", systemImage: "shield.lefthalf.filled") }
             } }
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .navigationDestination(for: SituationGuide.self) { SituationGuideView(guide: $0) }
