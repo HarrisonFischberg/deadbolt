@@ -1,27 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// The colour theme the user picked in Settings. Vault Indigo is the default; Classic Blue is the original look.
-enum ThemeChoice: String, CaseIterable, Identifiable {
-    case vaultIndigo, classicBlue
-
-    static let storageKey = "theme"
-    static let `default`: ThemeChoice = .vaultIndigo
-
-    var id: String { rawValue }
-    var name: String {
-        switch self { case .vaultIndigo: "Vault Indigo"; case .classicBlue: "Classic Blue" }
-    }
-    var palette: Palette {
-        switch self { case .vaultIndigo: .vaultIndigo; case .classicBlue: .classicBlue }
-    }
-
-    /// The saved choice, or the default when nothing (or something unknown) is saved.
-    static func current(in defaults: UserDefaults = .standard) -> ThemeChoice {
-        defaults.string(forKey: storageKey).flatMap(ThemeChoice.init(rawValue:)) ?? .default
-    }
-}
-
 /// Light, dark, or follow the iPhone. Always starts on Match System.
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
@@ -49,7 +28,7 @@ enum Appearance: String, CaseIterable, Identifiable {
     }
 }
 
-/// One theme's colour tokens. Every token has a light and a dark value. See DESIGN.md.
+/// Vault Indigo colour tokens. Every token has a light and a dark value. See DESIGN.md.
 struct Palette {
     /// Icons and large moments.
     let accent: Color
@@ -64,8 +43,6 @@ struct Palette {
     let textSecondary: Color
     /// Needs-attention outlines (iOS changed, cautions).
     let attention: Color
-    /// Main, accent and supporting colours, shown as chips in Settings.
-    let swatches: [Color]
 
     /// Main #2E4BA8, accent #A8352E (hue +137.5°), supporting #535E83 (main at 40% saturation).
     static let vaultIndigo = Palette(
@@ -77,21 +54,7 @@ struct Palette {
         paper: dynamic(light: 0xF3F4FA, dark: 0x12162B),
         card: dynamic(light: 0xFFFFFF, dark: 0x1D2342),
         textSecondary: dynamic(light: 0x535E83, dark: 0xB9C1DA),   // 5.9:1 on light paper, 9:1 on dark paper
-        attention: dynamic(light: 0xA8352E, dark: 0xD9584E),
-        swatches: [Color(hex: 0x2E4BA8), Color(hex: 0xA8352E), Color(hex: 0x535E83)])
-
-    /// The original iPhone-like blue.
-    static let classicBlue = Palette(
-        accent: Color(hex: 0x3C7AF6),
-        accentFill: Color(hex: 0x0A5FE0),        // white on it 5.6:1
-        accentDeep: Color(hex: 0x073FAB),
-        accentLight: Color(hex: 0x76A7FF),
-        accentText: dynamic(light: 0x0A5FE0, dark: 0x76A7FF),
-        paper: dynamic(light: 0xF2F6FC, dark: 0x0B1220),
-        card: dynamic(light: 0xFFFFFF, dark: 0x152036),
-        textSecondary: dynamic(light: 0x4D5769, dark: 0xA9B4C6),
-        attention: Color(hex: 0x0A5FE0),
-        swatches: [Color(hex: 0x0A5FE0), Color(hex: 0x76A7FF), Color(hex: 0x4D5769)])
+        attention: dynamic(light: 0xA8352E, dark: 0xD9584E))
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         let l = UIColor(hex: light), d = UIColor(hex: dark)
@@ -99,13 +62,13 @@ struct Palette {
     }
 }
 
-/// Design tokens. Colours come from the theme picked in Settings; RootView rebuilds the screen when it changes.
+/// Design tokens. Vault Indigo is the only theme; light and dark follow the Appearance setting.
 enum DB {
     enum Space { static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24, xxl: CGFloat = 32 }
     enum Radius { static let chip: CGFloat = 12, card: CGFloat = 20, button: CGFloat = 16 }
     static let minTarget: CGFloat = 44
 
-    static var palette: Palette { ThemeChoice.current().palette }
+    static let palette: Palette = .vaultIndigo
 
     static var accent: Color { palette.accent }
     static var accentFill: Color { palette.accentFill }
@@ -117,7 +80,7 @@ enum DB {
     static var textSecondary: Color { palette.textSecondary }
     static var attention: Color { palette.attention }
 
-    /// Lockdown: dark card with a warning orange, the same in every theme. Orange on this dark is 8:1; white on it is 15:1.
+    /// Lockdown: dark card with a warning orange, Orange on this dark is 8:1; white on it is 15:1.
     static let lockdownTop = Color(red: 0.11, green: 0.06, blue: 0.05)      // #1C100D
     static let lockdownBottom = Color(red: 0.20, green: 0.08, blue: 0.06)   // #331410
     static let warning = Color(red: 1.0, green: 0.54, blue: 0.36)           // #FF8A5B

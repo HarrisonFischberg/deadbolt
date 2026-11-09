@@ -46,30 +46,24 @@ final class SituationGuideTests: XCTestCase {
     }
 }
 
-final class ThemeTests: XCTestCase {
-    private func defaults() -> UserDefaults {
-        let name = "ThemeTests-" + UUID().uuidString
-        return UserDefaults(suiteName: name)!
-    }
+final class AppearanceTests: XCTestCase {
+    private func defaults() -> UserDefaults { UserDefaults(suiteName: "AppearanceTests-" + UUID().uuidString)! }
 
-    func testStartsOnVaultIndigoAndMatchSystem() {
+    func testStartsOnMatchSystem() {
         let d = defaults()
-        XCTAssertEqual(ThemeChoice.current(in: d), .vaultIndigo)
         XCTAssertEqual(Appearance.current(in: d), .system)
         XCTAssertEqual(Appearance.system.interfaceStyle, .unspecified)
     }
 
-    func testRemembersChoices() {
+    func testRemembersChoice() {
         let d = defaults()
-        d.set(ThemeChoice.classicBlue.rawValue, forKey: ThemeChoice.storageKey)
         d.set(Appearance.dark.rawValue, forKey: Appearance.storageKey)
-        XCTAssertEqual(ThemeChoice.current(in: d), .classicBlue)
         XCTAssertEqual(Appearance.current(in: d), .dark)
     }
 
-    func testUnknownSavedValueFallsBackToDefault() {
+    func testUnknownSavedValueFallsBackToMatchSystem() {
         let d = defaults()
-        d.set("terracotta", forKey: ThemeChoice.storageKey)
-        XCTAssertEqual(ThemeChoice.current(in: d), .vaultIndigo)
+        d.set("sepia", forKey: Appearance.storageKey)
+        XCTAssertEqual(Appearance.current(in: d), .system)
     }
 }

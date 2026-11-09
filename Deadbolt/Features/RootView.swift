@@ -5,7 +5,6 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var choosingLevel = false   // true while the level picker is open over Home
     @State private var showingSettings = false
-    @AppStorage(ThemeChoice.storageKey) private var theme: ThemeChoice = .default
     @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     var body: some View {
         Group {
@@ -16,9 +15,8 @@ struct RootView: View {
             else { HomeView(onBack: { choosingLevel = true }, onSettings: { showingSettings = true }).transition(.move(edge: .trailing)) }
         }
         .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: store.level == nil)
-        .id(theme)   // theme colours are read when views are built, so rebuild everything below when the theme changes
         .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
-        .sheet(isPresented: $showingSettings) { SettingsView() }   // outside .id so changing the theme keeps Settings open
+        .sheet(isPresented: $showingSettings) { SettingsView() }
         // Changing level opens the picker as a full-screen cover over Home. Sliding Home (a NavigationStack with a
         // large title and a glass toolbar) sideways left its bar and title drawn over the picker mid-animation.
         .fullScreenCover(isPresented: $choosingLevel) {
