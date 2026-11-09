@@ -37,6 +37,9 @@ final class ContentValidationTests: XCTestCase {
         let mail = store.step(id: "mail-privacy")!
         XCTAssertEqual(mail.path(forMajor: 18), ["Settings", "Apps", "Mail", "Privacy Protection"])
         XCTAssertEqual(mail.path(forMajor: 17), ["Settings", "Mail", "Privacy Protection"])
+        let keys = store.step(id: "security-keys")!   // path verified on iOS 27.2
+        XCTAssertEqual(keys.path(forMajor: 27).last, "Add Security Key")
+        XCTAssertEqual(keys.path(forMajor: 18).last, "Security Keys")
     }
 
     func testFilteringByLevelAndVersion() throws {

@@ -597,11 +597,15 @@
         "Settings",
         "[your name]",
         "Sign-In & Security",
-        "Security Keys"
+        "Security",
+        "Two-Factor Authentication",
+        "Verify using",
+        "Add Security Key"
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to [your name] › Sign-In & Security › Security Keys."
+        "Follow the path above to Two-Factor Authentication.",
+        "Under Verify using, tap Add Security Key and follow the prompts. Have both keys with you."
       ],
       "level": 3,
       "situations": [
@@ -611,7 +615,21 @@
       "verify": "manual",
       "offDevice": false,
       "recheckAfterUpdate": false,
-      "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out."
+      "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out.",
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "[your name]",
+          "Sign-In & Security",
+          "Security Keys"
+        ],
+        "18": [
+          "Settings",
+          "[your name]",
+          "Sign-In & Security",
+          "Security Keys"
+        ]
+      }
     },
     {
       "id": "safety-check",
