@@ -52,7 +52,7 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { exportURL = store.exportFile() }
         }
-        .tint(DB.accentFill)
+        .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
     }
 }
 

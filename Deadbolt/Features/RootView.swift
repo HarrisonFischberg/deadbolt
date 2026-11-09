@@ -18,7 +18,7 @@ struct RootView: View {
         }
         .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: choosingLevel)
         .id(theme)   // theme colours are read when views are built, so rebuild everything below when the theme changes
-        .tint(DB.accentFill)
+        .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
         .sheet(isPresented: $showingSettings) { SettingsView() }   // outside .id so changing the theme keeps Settings open
         .onChange(of: appearance, initial: true) { _, new in new.apply() }
         .overlay(alignment: .bottom) {
