@@ -6,7 +6,7 @@ Deadbolt is an iOS app that walks a person through tightening their iPhone's sec
 
 It is app **No. 002** from the same independent studio as [Keepsake](../keepsake) (studio name still undecided; the website mock-up in `../studio-site` uses the placeholder "Nameless").
 
-> **Status:** Nothing is built yet. This README is the brief. If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md), and start at [Milestone 1](#milestones).
+> **Status:** First build is in (SwiftUI, iOS 17+, 50 bundled steps, saved progress, 18 unit tests). Not release-ready: see [`docs/final-report.md`](docs/final-report.md) and [`docs/launch-blockers.md`](docs/launch-blockers.md). If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md).
 
 ---
 
@@ -151,7 +151,7 @@ Match the studio website (`../studio-site`, modeled on notbor.ing):
 2. **Skeleton flow.** Welcome → Level picker → Home (chapters) → Step view with Done/Skip/Doesn't apply → persisted progress.
 3. **Device checks.** Passcode, biometrics, iOS-version-change re-check prompt.
 4. **Design pass.** Studio look, bolt animation, haptics, Reduce Motion, Dynamic Type.
-5. **Situations.** Border / protest / travel / journalist emphasis; the careful "someone may have access" path.
+5. **Situations.** Border / protest / travel / journalist emphasis; the careful "someone may have access" path. *Situation guides on Home (border, protest, protecting sources, someone may have access) landed 2026-11-08; travel has no tagged steps yet.*
 6. **Guardrails + privacy manifest + App Store prep.** No-network CI, privacy label "Data Not Collected", screenshots, copy.
 7. **Verification pass.** Walk every step on a device running the current iOS and update `verifiedOn`.
 

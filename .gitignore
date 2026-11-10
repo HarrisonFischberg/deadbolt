@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+ralph/logs/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+
+# Release tooling (release/README.md)
+*.p8
+fastlane/report.xml
+fastlane/README.md
+fastlane/test_output/
