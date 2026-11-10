@@ -4,11 +4,18 @@ struct SettingsView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var exportURL: URL?
+    @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     private var catalog: Catalog { ContentStore.shared.catalog }
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.name).tag($0) }
+                    }
+                    .pickerStyle(.inline).labelsHidden()
+                } header: { Text("Appearance") } footer: { Text("Match System follows your iPhone's Light or Dark setting.") }
                 Section {
                     Label("Everything stays on this iPhone. DeadBolt has no account and sends nothing anywhere.", systemImage: "lock.iphone")
                 } header: { Text("Privacy") }
@@ -25,10 +32,12 @@ struct SettingsView: View {
                     LabeledContent("Settings paths checked on", value: catalog.verifiedOn.map { "iOS \($0)" } ?? "Not yet")
                 } header: { Text("About") } footer: { Text("DeadBolt gives general information, not legal or professional advice. It can't see your settings, so you mark each step yourself.") }
             }
+            .scrollContentBackground(.hidden).background(DB.paper)
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { exportURL = store.exportFile() }
         }
+        .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
     }
 }
 

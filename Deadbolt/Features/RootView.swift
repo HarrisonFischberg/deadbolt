@@ -3,18 +3,29 @@ import SwiftUI
 struct RootView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var choosingLevel = false   // true when the user went back from Home to change level
+    @State private var path = NavigationPath()   // level picker is the root; Home is pushed on top once a level is chosen
+    @State private var showingSettings = false
+    @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     var body: some View {
         Group {
             if !store.onboarded { WelcomeView() }
-            else if store.level == nil || choosingLevel {
-                LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { choosingLevel = false }
-                    .transition(.move(edge: .leading))
+            else {
+                NavigationStack(path: $path) {
+                    LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { showHome(animated: !reduceMotion) }
+                        .toolbar(.hidden, for: .navigationBar)
+                        .navigationDestination(for: HomeRoute.self) { _ in
+                            HomeView(path: $path, onSettings: { showingSettings = true })
+                        }
+                }
+                // Launch with a saved level (or Undo after Delete) lands on Home; deleting everything goes back to the root.
+                .onChange(of: store.level == nil, initial: true) { _, noLevel in
+                    if noLevel { path = NavigationPath() } else if path.isEmpty { showHome(animated: false) }
+                }
             }
-            else { HomeView(onBack: { choosingLevel = true }).transition(.move(edge: .trailing)) }
         }
-        .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: choosingLevel)
-        .tint(DB.accentFill)
+        .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
+        .sheet(isPresented: $showingSettings) { SettingsView() }
+        .onChange(of: appearance, initial: true) { _, new in new.apply() }
         .overlay(alignment: .bottom) {
             if store.deletedSnapshot != nil {
                 HStack { Text("All data deleted"); Spacer(); Button("Undo") { store.undoReset() }.fontWeight(.semibold) }
@@ -27,6 +38,16 @@ struct RootView: View {
             }
         }
         .animation(.default, value: store.deletedSnapshot != nil)
+    }
+}
+
+/// Marker for Home in the shared NavigationStack.
+struct HomeRoute: Hashable {}
+
+extension RootView {
+    private func showHome(animated: Bool) {
+        var t = Transaction(); t.disablesAnimations = !animated
+        withTransaction(t) { path = NavigationPath([HomeRoute()]) }
     }
 }
 
@@ -62,10 +83,6 @@ struct LevelPickerView: View {
     /// Everything on the screen. Shown on one page when it fits; scrolls only on small phones or very large text.
     private var content: some View {
         VStack(alignment: .leading, spacing: DB.Space.m) {
-            if isChanging {
-                Button { onDone?() } label: { Label("Back", systemImage: "chevron.left").font(.headline) }
-                    .frame(minHeight: DB.minTarget, alignment: .leading)
-            }
             Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
             Text("Select your security level").font(.dbDisplay(.title)).tracking(-1).accessibilityAddTraits(.isHeader)
             Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.textSecondary)
@@ -105,4 +122,11 @@ struct LevelPickerView: View {
         }
         onDone?()
     }
+}
+
+// Home hides the system back button (it has its own house button), which also switches off the edge-swipe back
+// gesture. Turn it back on whenever there is a screen to go back to.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() { super.viewDidLoad(); interactivePopGestureRecognizer?.delegate = self }
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }
