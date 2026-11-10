@@ -151,7 +151,7 @@ Match the studio website (`../studio-site`, modeled on notbor.ing):
 2. **Skeleton flow.** Welcome → Level picker → Home (chapters) → Step view with Done/Skip/Doesn't apply → persisted progress.
 3. **Device checks.** Passcode, biometrics, iOS-version-change re-check prompt.
 4. **Design pass.** Studio look, bolt animation, haptics, Reduce Motion, Dynamic Type.
-5. **Situations.** Border / protest / travel / journalist emphasis; the careful "someone may have access" path.
+5. **Situations.** Border / protest / travel / journalist emphasis; the careful "someone may have access" path. *Situation guides on Home (border, protest, protecting sources, someone may have access) landed 2026-11-08; travel has no tagged steps yet.*
 6. **Guardrails + privacy manifest + App Store prep.** No-network CI, privacy label "Data Not Collected", screenshots, copy.
 7. **Verification pass.** Walk every step on a device running the current iOS and update `verifiedOn`.
 

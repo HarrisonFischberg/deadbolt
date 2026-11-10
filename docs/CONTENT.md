@@ -8,6 +8,8 @@ Legend: **L1** Everyday · **L2** Private · **L3** Lockdown · ✅ auto-verifia
 
 Situation tags: `travel`, `border`, `protest`, `journalist`, `access` (someone may have access to my phone)
 
+Each tag except `travel` has a **situation guide** in `steps.json` (`situations`): an ordered list of step ids shown from Home, any level. A test fails if a tagged step is missing from its guide. The `access` guide leads with Safety Check, shows a caution first and has no progress bar.
+
 ---
 
 ## Chapter 1: Lock screen & passcode
@@ -44,7 +46,7 @@ Situation tags: `travel`, `border`, `protest`, `journalist`, `access` (someone m
 | `recovery-contact` | Set up a Recovery Contact or Recovery Key | Settings › [your name] › Sign-In & Security › Account Recovery | L2 | Required before ADP. |
 | `advanced-data-protection` | Turn on Advanced Data Protection | Settings › [your name] › iCloud › Advanced Data Protection | L2 | End-to-end encrypts most iCloud data, including backups. This is the big Fourth Amendment step: Apple can't hand over what it can't read. Trade-off: if you lose all devices *and* recovery, Apple can't help. 🔄 |
 | `icloud-web-access` | Turn off iCloud data access on the web | Settings › [your name] › iCloud › Access iCloud Data on the Web | L2 | Only meaningful with ADP on. |
-| `security-keys` | Use hardware security keys | Settings › [your name] › Sign-In & Security › Security Keys | L3 | Needs two FIDO keys. 📴 buying them. Tag: `journalist`. |
+| `security-keys` | Use hardware security keys | Settings › [your name] › Sign-In & Security › Security › Two-Factor Authentication › Verify using › Add Security Key (**verified on iOS 27.2**, 2026-11-09). iOS 17/18 (unverified): Sign-In & Security › Security Keys | L3 | Needs two FIDO keys. 📴 buying them. Tag: `journalist`. |
 | `safety-check` | Run Safety Check | Settings › Privacy & Security › Safety Check | L1 | Tag: `access`. Lead step for that situation; warn that changes can be noticed by the other person. |
 | `passwords-recommendations` | Fix weak or leaked passwords | Passwords app › Security | L1 | |
 

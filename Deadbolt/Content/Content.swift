@@ -33,11 +33,27 @@ struct Step: Codable, Identifiable, Equatable {
     func path(forMajor major: Int) -> [String] { pathByMajor?[String(major)] ?? path }
 }
 
+/// A situation guide: a short, ordered set of steps for one situation (crossing a border, a protest...).
+/// Guide steps ignore the user's level, so a guide can include Lockdown steps for someone on Everyday.
+struct SituationGuide: Codable, Identifiable, Hashable {
+    let id: String                      // matches the `situations` tag on steps
+    let title: String
+    let summary: String                 // one line for the Home card
+    let intro: String
+    let caution: String?                // shown first, in an outlined box
+    let notLegalAdvice: Bool
+    let showsProgress: Bool             // false for sensitive guides, so they aren't gamified
+    let symbol: String                  // SF Symbol
+    let order: Int
+    let steps: [String]                 // step ids, in the order to do them
+}
+
 struct Catalog: Codable {
     let contentVersion: Int
     let verifiedOn: String?             // nil until paths are checked on a device
     let latestKnownIOS: String?         // newest iOS this app version knows about; no network lookup
     let chapters: [Chapter]
+    let situations: [SituationGuide]
     let steps: [Step]
 }
 
@@ -83,6 +99,13 @@ struct ContentStore {
     }
 
     func step(id: String) -> Step? { catalog.steps.first { $0.id == id } }
+
+    var guides: [SituationGuide] { catalog.situations.sorted { $0.order < $1.order } }
+
+    /// A guide's steps in its own order, any level, hiding steps this iOS version doesn't have.
+    func steps(for guide: SituationGuide, ios: IOSVersion) -> [Step] {
+        guide.steps.compactMap(step(id:)).filter { IOSVersion($0.minIOS).map { $0 <= ios } ?? false }
+    }
 }
 
 extension Step: Hashable { func hash(into h: inout Hasher) { h.combine(id) } }

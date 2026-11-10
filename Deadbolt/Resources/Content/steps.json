@@ -52,6 +52,75 @@
       "order": 8
     }
   ],
+  "situations": [
+    {
+      "id": "border",
+      "title": "Crossing a border",
+      "summary": "Prepare for a phone search at the border.",
+      "intro": "Border officers in many countries can ask to see your phone. These steps limit what's on show if that happens. Do them before you travel.",
+      "notLegalAdvice": true,
+      "showsProgress": true,
+      "symbol": "suitcase.rolling.fill",
+      "order": 1,
+      "steps": [
+        "border-prep",
+        "passcode-strong",
+        "biometrics-lockout-move",
+        "locked-accessories",
+        "require-attention"
+      ]
+    },
+    {
+      "id": "protest",
+      "title": "Going to a protest",
+      "summary": "For a phone that could be lost, taken or searched.",
+      "intro": "At a protest your phone can be lost, taken or searched, and it can show where you've been. These steps cut down what it gives away.",
+      "notLegalAdvice": true,
+      "showsProgress": true,
+      "symbol": "megaphone.fill",
+      "order": 2,
+      "steps": [
+        "protest-prep",
+        "passcode-strong",
+        "biometrics-lockout-move",
+        "locked-accessories",
+        "require-attention",
+        "airdrop",
+        "significant-locations"
+      ]
+    },
+    {
+      "id": "journalist",
+      "title": "Protecting sources",
+      "summary": "For journalists and anyone keeping a source safe.",
+      "intro": "If someone may target you to reach the people you talk to, these are the strongest protections iOS offers. Some of them switch features off.",
+      "notLegalAdvice": false,
+      "showsProgress": true,
+      "symbol": "newspaper.fill",
+      "order": 3,
+      "steps": [
+        "lockdown-mode",
+        "security-keys",
+        "contact-key-verification",
+        "significant-locations"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Someone may have access to my phone",
+      "summary": "If a partner, ex or family member may be watching.",
+      "intro": "If someone close to you may be checking your phone or your location, Safety Check shows who you share with and lets you stop sharing.",
+      "caution": "The other person may notice when you change settings or stop sharing. If you're worried about how they'll react, put your safety first and consider talking to a support service before you change anything. Apple's Personal Safety User Guide, on Apple's support site, covers this in more depth.",
+      "notLegalAdvice": false,
+      "showsProgress": false,
+      "symbol": "person.2.fill",
+      "order": 4,
+      "steps": [
+        "safety-check",
+        "review-devices"
+      ]
+    }
+  ],
   "steps": [
     {
       "id": "passcode-set",
@@ -528,11 +597,15 @@
         "Settings",
         "[your name]",
         "Sign-In & Security",
-        "Security Keys"
+        "Security",
+        "Two-Factor Authentication",
+        "Verify using",
+        "Add Security Key"
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to [your name] › Sign-In & Security › Security Keys."
+        "Follow the path above to Two-Factor Authentication.",
+        "Under Verify using, tap Add Security Key and follow the prompts. Have both keys with you."
       ],
       "level": 3,
       "situations": [
@@ -542,7 +615,21 @@
       "verify": "manual",
       "offDevice": false,
       "recheckAfterUpdate": false,
-      "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out."
+      "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out.",
+      "pathByMajor": {
+        "17": [
+          "Settings",
+          "[your name]",
+          "Sign-In & Security",
+          "Security Keys"
+        ],
+        "18": [
+          "Settings",
+          "[your name]",
+          "Sign-In & Security",
+          "Security Keys"
+        ]
+      }
     },
     {
       "id": "safety-check",
