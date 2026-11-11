@@ -1,0 +1,17 @@
+DeadBolt walks you through your iPhone's security and privacy settings one at a time.
+
+You start by picking a level. Everyday covers the basics and takes about 15 minutes. Secure adds steps for tracking, networks and your accounts, and takes about 30. Lockdown is the most restrictive level: it takes about 45 minutes and some features stop working. Each level includes the one before it.
+
+Each step says what the setting does and shows the path to it in Settings. Where a change costs you something, the step says what. You change the setting yourself in the Settings app, then come back and mark the step done, skipped or not applicable. Steps that need a newer iOS than yours are left out.
+
+There are 50 steps in 8 chapters: lock screen and passcode, updates, Apple Account, network and identity, tracking and ads, messages and calls, things you set up outside the phone (such as a carrier PIN), and a high-risk chapter that includes Lockdown Mode.
+
+Four situation guides put the relevant steps in order for crossing a border, going to a protest, protecting sources, and for when someone close to you may have access to your phone. The border and protest guides are general information, not legal advice.
+
+iOS doesn't let apps read or change your settings, so DeadBolt can't check your work. It can tell whether a passcode is set and whether your iOS is older than the latest version it knows about. Everything else is your own record of what you did.
+
+After an iOS update, DeadBolt asks you to look again at the finished steps that an update can move or reset.
+
+DeadBolt has no account, no ads and no analytics, and it never connects to the network. Your progress is saved only on your iPhone, and you can export it or delete it in the app's settings.
+
+It works with VoiceOver, larger text sizes and Reduce Motion, in light or dark mode.
