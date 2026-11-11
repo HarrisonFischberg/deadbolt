@@ -60,6 +60,7 @@ final class UpdateAndVerificationTests: XCTestCase {
         XCTAssertEqual(Verification.result(for: pass, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v), true)
         XCTAssertEqual(Verification.result(for: pass, checks: Fake(hasPasscode: false, iosVersion: v), latestKnownIOS: v), false)
         XCTAssertEqual(Verification.result(for: up, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: try XCTUnwrap(IOSVersion("18.1"))), false)
+        XCTAssertNil(Verification.result(for: up, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v))   // never claims "up to date"
         XCTAssertNil(Verification.result(for: other, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v))
     }
 }

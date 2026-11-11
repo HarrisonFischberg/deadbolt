@@ -20,7 +20,8 @@ enum Verification {
         switch step.verify {
         case .manual, .biometrics: return nil
         case .passcode: return checks.hasPasscode
-        case .iosUpToDate: return latestKnownIOS.map { checks.iosVersion >= $0 }
+        // Only "behind" is knowable: the bundled version goes stale, so being at or past it proves nothing.
+        case .iosUpToDate: return latestKnownIOS.flatMap { checks.iosVersion < $0 ? false : nil }
         }
     }
 }
