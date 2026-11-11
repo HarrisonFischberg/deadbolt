@@ -12,7 +12,7 @@ struct HomeView: View {
     private var steps: [Step] { content.steps(level: level, ios: Device.ios) }
 
     private var matches: [Step] {
-        steps.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.why.localizedCaseInsensitiveContains(query) || $0.path.joined(separator: " ").localizedCaseInsensitiveContains(query) }
+        steps.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.why.localizedCaseInsensitiveContains(query) || $0.path(forMajor: Device.ios.major).joined(separator: " ").localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
@@ -169,7 +169,7 @@ struct SearchResults: View {
                 NavigationLink(value: StepRoute(steps: matches, start: s)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.title).font(.headline).multilineTextAlignment(.leading)
-                        Text(s.path.joined(separator: " › ")).font(.caption).foregroundStyle(DB.textSecondary)
+                        Text(s.path(forMajor: Device.ios.major).joined(separator: " › ")).font(.caption).foregroundStyle(DB.textSecondary)
                     }.frame(maxWidth: .infinity, minHeight: DB.minTarget, alignment: .leading)
                     .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
                 }.buttonStyle(.plain)

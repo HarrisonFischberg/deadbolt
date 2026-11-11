@@ -42,6 +42,19 @@ final class ContentValidationTests: XCTestCase {
         XCTAssertEqual(keys.path(forMajor: 18).last, "Security Keys")
     }
 
+    /// A step whose path changes with the iOS version must not spell one version's path out in its instructions.
+    func testVersionedStepsDontHardCodeAPath() {
+        for s in store.catalog.steps where s.pathByMajor != nil {
+            XCTAssertFalse(s.instructions.contains { $0.contains("›") }, s.id)
+        }
+    }
+
+    func testOnlySettingsPathsSayOpenSettings() {
+        for s in store.catalog.steps where s.path.first != "Settings" {
+            XCTAssertFalse(s.instructions.contains("Open the Settings app."), s.id)
+        }
+    }
+
     func testFilteringByLevelAndVersion() throws {
         let v17 = try XCTUnwrap(IOSVersion("17.0")), v173 = try XCTUnwrap(IOSVersion("17.3"))
         let everyday17 = store.steps(level: .everyday, ios: v17)

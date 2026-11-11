@@ -60,15 +60,18 @@ final class ProgressStore {
     func recheck(_ ids: [String]) { for id in ids { state.entries[id] = nil }; save() }
 
     /// Deletes everything saved. The previous state is kept in memory for Undo until `clearUndo()`.
-    func reset() { deletedSnapshot = state; state = State(); save() }
+    func reset() { deletedSnapshot = state; state = State(); save(); try? FileManager.default.removeItem(at: Self.exportURL) }
     func undoReset() { if let s = deletedSnapshot { state = s; deletedSnapshot = nil; save() } }
     func clearUndo() { deletedSnapshot = nil }
+
+    /// The export copy made for the share sheet. `reset()` removes it, so deleting leaves no copy behind.
+    static var exportURL: URL { FileManager.default.temporaryDirectory.appendingPathComponent("DeadBolt-progress.json") }
 
     /// Writes the saved progress to a temporary JSON file for the share sheet. Returns nil if it can't be written.
     func exportFile() -> URL? {
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]; enc.dateEncodingStrategy = .iso8601
         guard let data = try? enc.encode(state) else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("DeadBolt-progress.json")
+        let url = Self.exportURL
         do { try data.write(to: url, options: .atomic); return url } catch { return nil }
     }
 

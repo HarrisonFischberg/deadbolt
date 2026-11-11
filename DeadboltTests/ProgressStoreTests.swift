@@ -60,6 +60,7 @@ final class UpdateAndVerificationTests: XCTestCase {
         XCTAssertEqual(Verification.result(for: pass, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v), true)
         XCTAssertEqual(Verification.result(for: pass, checks: Fake(hasPasscode: false, iosVersion: v), latestKnownIOS: v), false)
         XCTAssertEqual(Verification.result(for: up, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: try XCTUnwrap(IOSVersion("18.1"))), false)
+        XCTAssertNil(Verification.result(for: up, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v))   // never claims "up to date"
         XCTAssertNil(Verification.result(for: other, checks: Fake(hasPasscode: true, iosVersion: v), latestKnownIOS: v))
     }
 }
@@ -85,6 +86,14 @@ final class PrivacyTests: XCTestCase {
         let url = try XCTUnwrap(s.exportFile())
         let text = try String(contentsOf: url)
         XCTAssertTrue(text.contains("auto-lock")); XCTAssertTrue(text.contains("done"))
+    }
+
+    func testDeleteRemovesTheExportCopy() throws {
+        let s = ProgressStore(url: tmp())
+        s.mark("auto-lock", .done, ios: "18.0")
+        let url = try XCTUnwrap(s.exportFile())
+        s.reset()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
     func testPrivacyManifestDeclaresNoTrackingOrCollection() throws {

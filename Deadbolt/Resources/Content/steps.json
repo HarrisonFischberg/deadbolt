@@ -666,7 +666,7 @@
         "Security"
       ],
       "instructions": [
-        "Open the Settings app.",
+        "Open the Passwords app.",
         "Go to Security."
       ],
       "level": 1,
@@ -737,7 +737,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › Mail › Privacy Protection."
+        "Follow the path shown above."
       ],
       "level": 1,
       "situations": [],
@@ -768,7 +768,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › Safari › Advanced › Advanced Tracking and Fingerprinting Protection."
+        "Follow the path shown above."
       ],
       "level": 2,
       "situations": [],
@@ -799,7 +799,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › Safari › Hide IP Address."
+        "Follow the path shown above."
       ],
       "level": 2,
       "situations": [],
@@ -828,7 +828,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › Safari."
+        "Follow the path shown above."
       ],
       "level": 1,
       "situations": [],
@@ -1089,7 +1089,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › (app) › Paste from Other Apps."
+        "Follow the path shown above."
       ],
       "level": 3,
       "situations": [],
@@ -1142,7 +1142,7 @@
       ],
       "instructions": [
         "Open the Settings app.",
-        "Go to Apps › Messages / Phone."
+        "Follow the path shown above."
       ],
       "level": 2,
       "situations": [],
