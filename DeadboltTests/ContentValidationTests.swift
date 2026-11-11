@@ -49,6 +49,12 @@ final class ContentValidationTests: XCTestCase {
         }
     }
 
+    func testOnlySettingsPathsSayOpenSettings() {
+        for s in store.catalog.steps where s.path.first != "Settings" {
+            XCTAssertFalse(s.instructions.contains("Open the Settings app."), s.id)
+        }
+    }
+
     func testFilteringByLevelAndVersion() throws {
         let v17 = try XCTUnwrap(IOSVersion("17.0")), v173 = try XCTUnwrap(IOSVersion("17.3"))
         let everyday17 = store.steps(level: .everyday, ios: v17)
