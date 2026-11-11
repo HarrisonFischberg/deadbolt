@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path = NavigationPath()   // level picker is the root; Home is pushed on top once a level is chosen
     @State private var showingSettings = false
+    @State private var celebrating: Chapter?
     @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     var body: some View {
         Group {
@@ -38,6 +39,23 @@ struct RootView: View {
             }
         }
         .animation(.default, value: store.deletedSnapshot != nil)
+        // Finishing a chapter. Watched here, not in Home: Home is covered by the step screen when it happens,
+        // and a covered screen's onChange doesn't run (seen on iOS 27), which left the step screen stuck.
+        .onChange(of: store.state.entries) { old, new in
+            guard store.level != nil, new.count == old.count + 1 else { return }   // one step marked, not an Undo of Delete
+            if let ch = Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: old, new: new) {
+                var t = Transaction(); t.disablesAnimations = true   // straight to the main list, no pop animation showing the prior page
+                withTransaction(t) { path = NavigationPath([HomeRoute()]) }
+                celebrating = ch
+            }
+        }
+        .overlay {
+            if let ch = celebrating {
+                CelebrationView(chapter: ch, finishedEverything: levelSteps.allSatisfy { store.entry($0.id) != nil },
+                                handled: store.doneCount(in: levelSteps), total: levelSteps.count) { celebrating = nil }
+                    .transition(.opacity)
+            }
+        }
         #if DEBUG
         // Store screenshots (store/screenshots.sh): `-shot step:<id>`, `-shot guide:<id>`, `-shot chapter:<id>` or `-shot sheet:settings` opens that screen over Home.
         .task {
@@ -59,6 +77,8 @@ struct RootView: View {
 struct HomeRoute: Hashable {}
 
 extension RootView {
+    private var levelSteps: [Step] { ContentStore.shared.steps(level: store.level ?? .everyday, ios: Device.ios) }
+
     private func showHome(animated: Bool) {
         var t = Transaction(); t.disablesAnimations = !animated
         withTransaction(t) { path = NavigationPath([HomeRoute()]) }

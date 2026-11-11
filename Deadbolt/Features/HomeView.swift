@@ -5,7 +5,6 @@ struct HomeView: View {
     @Binding var path: NavigationPath   // the shared stack owned by RootView: [Home, ...]
     let onSettings: () -> Void
     @State private var query = ""
-    @State private var celebrating: Chapter?
     @ScaledMetric(relativeTo: .largeTitle) private var bigCount: CGFloat = 84
     private let content = ContentStore.shared
 
@@ -83,20 +82,6 @@ struct HomeView: View {
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .navigationDestination(for: SituationGuide.self) { SituationGuideView(guide: $0) }
             .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
-        }
-        .onChange(of: store.state.entries) { old, new in
-            if let ch = Completion.newlyCompleted(chapters: content.chapters, steps: steps, old: old, new: new) {
-                var t = Transaction(); t.disablesAnimations = true   // straight to the main list, no pop animation showing the prior page
-                withTransaction(t) { path = NavigationPath([HomeRoute()]) }
-                celebrating = ch
-            }
-        }
-        .overlay {
-            if let ch = celebrating {
-                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil },
-                                handled: handled, total: steps.count) { celebrating = nil }
-                    .transition(.opacity)
-            }
         }
     }
 
@@ -191,6 +176,7 @@ struct ChapterView: View {
             }
         }
         .scrollContentBackground(.hidden).background(DB.paper)
+        .contentMargins(.top, DB.Space.l, for: .scrollContent)
         .safeAreaInset(edge: .top, spacing: 0) {
             let handled = steps.map { store.entry($0.id) != nil }
             VStack(alignment: .leading, spacing: DB.Space.s) {
