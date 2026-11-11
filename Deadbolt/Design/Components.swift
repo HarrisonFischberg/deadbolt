@@ -1,17 +1,13 @@
 import SwiftUI
 
-/// Buttons: default, pressed, disabled, in-progress. Min 44pt tall.
+/// Buttons: default, pressed, disabled. Min 44pt tall.
 struct DBButtonStyle: ButtonStyle {
     enum Kind { case primary, secondary }
     var kind: Kind = .primary
-    var isLoading = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: DB.Space.s) {
-            if isLoading { ProgressView().tint(kind == .primary ? .white : DB.accentText) }
-            configuration.label.multilineTextAlignment(.center)
-        }
+        configuration.label.multilineTextAlignment(.center)
         .font(.headline)
         .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : DB.minTarget)
         .foregroundStyle(kind == .primary ? Color.white : DB.accentText)
@@ -19,7 +15,6 @@ struct DBButtonStyle: ButtonStyle {
         .opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
         .scaleEffect(configuration.isPressed ? 0.98 : 1)
         .dbSpring(value: configuration.isPressed)
-        .allowsHitTesting(!isLoading)
     }
 }
 
