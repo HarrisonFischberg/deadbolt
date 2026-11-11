@@ -1,0 +1,5 @@
+DeadBolt needs no account and never uses the network. There is nothing to sign in to.
+
+It is a checklist. Pick a level on first launch, open any step, and it shows what the setting does and the path to it in the Settings app. iOS does not let apps read or change these settings, so the user changes each one in Settings and then marks the step done, skipped or not applicable. The app only checks whether a passcode is set and which iOS version is installed.
+
+The border, protest and other guides are general information and say so in the app.
