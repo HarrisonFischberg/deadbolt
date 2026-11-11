@@ -75,7 +75,7 @@ struct LevelCard: View {
             .shadow(color: (level == .lockdown ? DB.warningFill : level == .secure ? DB.accentFill : .black).opacity(isSelected ? 0.35 : 0.08), radius: isSelected ? 14 : 8, y: 4)
         }
         .buttonStyle(.plain)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isSelected)   // no bounce: overshoot made opacity and shadow flicker
+        .animation(reduceMotion ? nil : DB.Motion.select, value: isSelected)   // no bounce: overshoot made opacity and shadow flicker
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityLabel("\(level.name), \(level.badge.lowercased()). \(level.blurb) About \(level.minutes) minutes.")
     }
@@ -85,16 +85,15 @@ struct LevelCard: View {
 struct Breadcrumb: View {
     let path: [String]
     var body: some View {
-        VStack(alignment: .leading, spacing: DB.Space.xs) {
-            ForEach(Array(path.enumerated()), id: \.offset) { i, p in
-                HStack(spacing: DB.Space.xs) {
-                    if i > 0 { Image(systemName: "arrow.turn.down.right").font(.caption2).foregroundStyle(DB.textSecondary) }
-                    Text(p).font(.dbLabel).foregroundStyle(i == path.count - 1 ? DB.accentText : Color.primary)
-                }.padding(.leading, CGFloat(i) * DB.Space.s)
+        HStack(alignment: .top, spacing: DB.Space.m) {   // destination first: the last stop is the biggest text
+            ShieldMark()
+            VStack(alignment: .leading, spacing: DB.Space.xs) {
+                if path.count > 1 { Text(path.dropLast().joined(separator: "  ›  ")).font(.dbLabel).foregroundStyle(DB.textSecondary) }
+                Text(path.last ?? "").font(.title3.weight(.bold)).foregroundStyle(DB.accentText)
             }
         }
-        .padding(DB.Space.m).frame(maxWidth: .infinity, alignment: .leading)
-        .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
+        .padding(DB.Space.l).frame(maxWidth: .infinity, alignment: .leading)
+        .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(path.first == "Settings" ? "In Settings: " + path.dropFirst().joined(separator: ", then ") : path.joined(separator: ", then "))
     }
@@ -110,18 +109,86 @@ struct TradeoffNote: View {
     }
 }
 
-/// The bolt: a bar that slides toward the strike plate as steps are done.
-struct BoltProgress: View {
-    let done: Int, total: Int
+/// The app icon's shield (store/make_icon.py): flat top, straight sides for 38%, then curves to a point.
+struct ShieldShape: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let c = r.width * 0.12, straight = r.minY + r.height * 0.38, half = r.width / 2
+        p.move(to: CGPoint(x: r.minX + c, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - c, y: r.minY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + c), control: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: straight))
+        for i in 1...40 { let t = CGFloat(i) / 40; p.addLine(to: CGPoint(x: r.midX + half * (1 - pow(t, 1.8)), y: straight + (r.maxY - straight) * t)) }
+        for i in (0..<40).reversed() { let t = CGFloat(i) / 40; p.addLine(to: CGPoint(x: r.midX - half * (1 - pow(t, 1.8)), y: straight + (r.maxY - straight) * t)) }
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + c))
+        p.addQuadCurve(to: CGPoint(x: r.minX + c, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// The icon's keyhole: a circle with a tapered slot under it. Draw it in a rect about twice as tall as wide.
+struct KeyholeShape: Shape {
+    func path(in r: CGRect) -> Path {
+        let rad = r.width / 2, cy = r.minY + rad
+        var p = Path(ellipseIn: CGRect(x: r.minX, y: r.minY, width: r.width, height: r.width))
+        p.move(to: CGPoint(x: r.midX - rad * 0.48, y: cy))
+        p.addLine(to: CGPoint(x: r.midX + rad * 0.48, y: cy))
+        p.addLine(to: CGPoint(x: r.midX + rad * 0.78, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.midX - rad * 0.78, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// The shield with its keyhole, as a flat mark: indigo on paper and card, or white on the header.
+struct ShieldMark: View {
+    var width: CGFloat = 32
+    var onHeader = false
     var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.1))
-                Capsule().fill(LinearGradient(colors: [DB.accent, DB.accentDeep], startPoint: .top, endPoint: .bottom))
-                    .frame(width: max(14, g.size.width * CGFloat(done) / CGFloat(max(total, 1))))
-            }.dbSpring(value: done)
+        ZStack {
+            ShieldShape().fill(onHeader ? DB.onHeader : DB.accent)   // accent is the lighter indigo in dark mode: 6.2:1 on card
+            KeyholeShape().fill(onHeader ? DB.header : DB.card).frame(width: width * 0.29, height: width * 0.56).offset(y: -width * 0.07)
+        }
+        .frame(width: width, height: width * 1.24).accessibilityHidden(true)
+    }
+}
+
+/// The shield on the header, filling from the bottom as steps are handled. It counts steps marked by the
+/// user and nothing else, so it always sits beside the words "steps handled" and is hidden from VoiceOver.
+struct ShieldGauge: View {
+    let fraction: Double
+    var width: CGFloat = 124
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        let h = width * 1.24
+        ZStack {
+            ShieldShape().fill(.white.opacity(0.22))
+            ShieldShape().fill(DB.onHeader).mask(alignment: .bottom) { Rectangle().frame(height: h * fraction) }
+            KeyholeShape().fill(DB.header).frame(width: width * 0.29, height: width * 0.56).offset(y: -h * 0.06)
+            ShieldShape().stroke(DB.onHeader, lineWidth: max(1.5, width * 0.02))
+        }
+        .frame(width: width, height: h)
+        .animation(reduceMotion ? nil : DB.Motion.fill, value: fraction)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One pip per step: filled when the step has been handled, taller for the step on screen.
+/// Always shown next to a written count, so it is hidden from VoiceOver.
+struct Pips: View {
+    let handled: [Bool]
+    var current: Int? = nil
+    var onHeader = false
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(handled.enumerated()), id: \.offset) { i, h in
+                Capsule().fill(h || i == current ? (onHeader ? DB.onHeader : DB.accent) : (onHeader ? Color.white.opacity(0.3) : DB.track))
+                    .frame(maxWidth: 18).frame(height: i == current ? 10 : 5)
+            }
         }
         .frame(height: 10)
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(done) of \(total) steps done")
+        .dbSpring(value: handled)
+        .accessibilityHidden(true)
     }
 }

@@ -65,7 +65,14 @@ struct Palette {
 /// Design tokens. Vault Indigo is the only theme; light and dark follow the Appearance setting.
 enum DB {
     enum Space { static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24, xxl: CGFloat = 32 }
-    enum Radius { static let chip: CGFloat = 12, card: CGFloat = 20, button: CGFloat = 16 }
+    /// tile: icon tiles inside rows. chip: notes and small tiles. button, card. sheet: the paper sheet under a header.
+    enum Radius { static let tile: CGFloat = 8, chip: CGFloat = 12, card: CGFloat = 20, button: CGFloat = 16, sheet: CGFloat = 28 }
+    /// move: things that travel or fill (springy). select: selection and fades. Both are skipped under Reduce Motion.
+    enum Motion {
+        static let move = Animation.spring(duration: 0.3, bounce: 0.3)
+        static let fill = Animation.spring(duration: 0.7, bounce: 0.2)
+        static let select = Animation.easeOut(duration: 0.18)
+    }
     static let minTarget: CGFloat = 44
 
     static let palette: Palette = .vaultIndigo
@@ -79,6 +86,15 @@ enum DB {
     static var card: Color { palette.card }
     static var textSecondary: Color { palette.textSecondary }
     static var attention: Color { palette.attention }
+
+    /// The indigo header at the top of every main screen. Same fill in light and dark.
+    static var header: Color { palette.accentFill }
+    /// Titles and counts on the header: 7.8:1.
+    static let onHeader = Color.white
+    /// Mono labels and supporting lines on the header: 4.6:1.
+    static var onHeaderMuted: Color { palette.accentLight }
+    /// Unfilled pips, rails and hairlines on paper and card.
+    static let track = Color.primary.opacity(0.14)
 
     /// Lockdown: dark card with a warning orange, Orange on this dark is 8:1; white on it is 15:1.
     static let lockdownTop = Color(red: 0.11, green: 0.06, blue: 0.05)      // #1C100D
@@ -102,15 +118,41 @@ extension Font {
     static func dbDisplay(_ style: Font.TextStyle = .largeTitle) -> Font { .system(style).weight(.black) }
     /// Mono uppercase label (step counters, breadcrumbs).
     static var dbLabel: Font { .caption.monospaced().weight(.semibold) }
+    /// Section headings on the paper sheet ("Chapters").
+    static var dbSection: Font { .dbDisplay(.title2) }
 }
 
 extension View {
     /// Springy for physical moves; instant when Reduce Motion is on.
     func dbSpring<V: Equatable>(value: V) -> some View { modifier(DBSpring(value: value)) }
+
+    /// The indigo header block at the top of a scrolling page. `bottom` is the space under its content;
+    /// add `DB.Radius.sheet` when a `dbSheet()` follows, because the sheet slides up over that much.
+    func dbHeader(bottom: CGFloat = DB.Space.xl + DB.Radius.sheet) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, DB.Space.xl).padding(.top, DB.Space.s).padding(.bottom, bottom)
+            .background(DB.header.padding(.top, -1000))   // also covers pull-down overscroll
+    }
+
+    /// The paper sheet that carries a page's content under a `dbHeader()`.
+    func dbSheet() -> some View {
+        padding(DB.Space.xl).frame(maxWidth: .infinity, alignment: .leading)
+            .background(DB.paper, in: UnevenRoundedRectangle(topLeadingRadius: DB.Radius.sheet, topTrailingRadius: DB.Radius.sheet))
+            .padding(.top, -DB.Radius.sheet)
+    }
+
+    /// Navigation bar that continues the header: solid indigo with light text, at every scroll position.
+    func dbHeaderBar() -> some View {
+        toolbarBackground(DB.header, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// The one raised surface per screen (the Next card, pop-ups). Everything else is flat card on paper.
+    func dbRaised() -> some View { shadow(color: .black.opacity(0.12), radius: 16, y: 6) }
 }
 
 private struct DBSpring<V: Equatable>: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduce
     let value: V
-    func body(content: Content) -> some View { content.animation(reduce ? nil : .spring(duration: 0.3, bounce: 0.3), value: value) }
+    func body(content: Content) -> some View { content.animation(reduce ? nil : DB.Motion.move, value: value) }
 }
