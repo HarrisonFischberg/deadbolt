@@ -29,9 +29,9 @@ struct RootView: View {
         .onChange(of: appearance, initial: true) { _, new in new.apply() }
         .overlay(alignment: .bottom) {
             if store.deletedSnapshot != nil {
-                HStack { Text("All data deleted"); Spacer(); Button("Undo") { store.undoReset() }.fontWeight(.semibold) }
-                    .padding(DB.Space.l).background(.regularMaterial, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
-                    .padding(DB.Space.xl).transition(.move(edge: .bottom).combined(with: .opacity))
+                HStack { Text("All data deleted"); Spacer(); Button("Undo") { store.undoReset() }.fontWeight(.semibold).frame(minWidth: DB.minTarget, minHeight: DB.minTarget) }
+                    .padding(.horizontal, DB.Space.l).padding(.vertical, DB.Space.xs).background(.regularMaterial, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
+                    .padding(DB.Space.xl).transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .task {
                         AccessibilityNotification.Announcement("All data deleted. Undo is available.").post()
                         try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 10 : 2)); withAnimation { store.clearUndo() }  // longer for VoiceOver users
@@ -39,6 +39,7 @@ struct RootView: View {
             }
         }
         .animation(.default, value: store.deletedSnapshot != nil)
+        .sensoryFeedback(trigger: store.deletedSnapshot != nil) { _, deleted in deleted ? DB.Haptic.deleted : nil }
         // Finishing a chapter. Watched here, not in Home: Home is covered by the step screen when it happens,
         // and a covered screen's onChange doesn't run (seen on iOS 27), which left the step screen stuck.
         .onChange(of: store.state.entries) { old, new in
@@ -50,11 +51,14 @@ struct RootView: View {
             }
         }
         .overlay {
-            if let ch = celebrating {
-                CelebrationView(chapter: ch, finishedEverything: levelSteps.allSatisfy { store.entry($0.id) != nil },
-                                handled: store.doneCount(in: levelSteps), total: levelSteps.count) { celebrating = nil }
-                    .transition(.opacity)
+            ZStack {   // holds the fade, so it never animates the navigation underneath
+                if let ch = celebrating {
+                    CelebrationView(chapter: ch, finishedEverything: levelSteps.allSatisfy { store.entry($0.id) != nil },
+                                    handled: store.doneCount(in: levelSteps), total: levelSteps.count) { celebrating = nil }
+                        .transition(.opacity)
+                }
             }
+            .dbAnimation(DB.Motion.select, value: celebrating != nil)
         }
         #if DEBUG
         // Store screenshots (store/screenshots.sh): `-shot step:<id>`, `-shot guide:<id>`, `-shot chapter:<id>` or `-shot sheet:settings` opens that screen over Home.
@@ -155,6 +159,7 @@ struct LevelPickerView: View {
                 content.frame(maxHeight: .infinity, alignment: .top)
                 ScrollView { content }
             }
+            .sensoryFeedback(DB.Haptic.pick, trigger: selected)
             .safeAreaInset(edge: .bottom) {
                 Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { choose() }
                     .buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)

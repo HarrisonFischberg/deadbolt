@@ -33,6 +33,7 @@ struct SettingsView: View {
                 } header: { Text("About") } footer: { Text("DeadBolt gives general information, not legal or professional advice. It can't see your settings, so you mark each step yourself.") }
             }.listRowBackground(DB.card) }   // rows on the card token, like every other list
             .scrollContentBackground(.hidden).background(DB.paper)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { exportURL = store.exportFile() }

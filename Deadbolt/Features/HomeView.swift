@@ -43,13 +43,13 @@ struct HomeView: View {
                         } else {
                             nextCard.padding(.top, -48)   // sits half on the header
                             if let n = store.carriedOverNote {
-                                CarryOverNote(count: n) { store.carriedOverNote = nil }
+                                CarryOverNote(count: n) { dbAnimate { store.carriedOverNote = nil } }
                             }
                             if let from = store.iosChange(current: UIDevice.current.systemVersion) {
                                 let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
                                 UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
-                                             recheck: { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) },
-                                             dismiss: { store.acknowledgeIOS(UIDevice.current.systemVersion) })
+                                             recheck: { dbAnimate { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) } },
+                                             dismiss: { dbAnimate { store.acknowledgeIOS(UIDevice.current.systemVersion) } })
                             }
                             SituationGuideStrip(guides: content.guides)
                             VStack(alignment: .leading, spacing: DB.Space.m) {
@@ -58,10 +58,10 @@ struct HomeView: View {
                                     ForEach(Array(chapters.enumerated()), id: \.element.chapter.id) { i, ch in
                                         if i > 0 { Divider().padding(.leading, DB.Space.l) }
                                         NavigationLink(value: ch.chapter) { ChapterRow(chapter: ch.chapter, handled: ch.steps.map { store.entry($0.id) != nil }) }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(DBPressStyle(row: true))
                                     }
                                 }
-                                .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+                                .background(DB.card).clipShape(RoundedRectangle(cornerRadius: DB.Radius.card))   // clipped so a pressed row's tint keeps the corners
                             }
                         }
                     }
@@ -69,6 +69,7 @@ struct HomeView: View {
                 }
             }
             .background(DB.paper)
+            .scrollDismissesKeyboard(.interactively)   // search results aren't hidden behind the keyboard
             .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
             .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search steps")   // at the top, under the title; the default bottom placement floated over the chapter cards
@@ -155,11 +156,13 @@ struct ChapterView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
     let chapter: Chapter, steps: [Step]
+    @State private var doneMarks = 0   // haptic trigger
     var body: some View {
         List(steps) { s in
             NavigationLink(value: StepRoute(steps: steps, start: s)) {
                 HStack {
-                    Image(systemName: icon(store.entry(s.id)?.status)).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true)  // fixed size so the text keeps the room at large Dynamic Type
+                    Image(systemName: icon(store.entry(s.id)?.status)).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true)
+                        .contentTransition(.symbolEffect(.replace)).dbAnimation(DB.Motion.select, value: store.entry(s.id)?.status)  // fixed size so the text keeps the room at large Dynamic Type
                     Text(s.title)
                 }.frame(minHeight: DB.minTarget)
                 .accessibilityLabel("\(s.title), \(label(store.entry(s.id)?.status))")
@@ -190,8 +193,14 @@ struct ChapterView: View {
             .dbHeader(bottom: DB.Space.l) }
         }
         .navigationTitle(typeSize.isAccessibilitySize ? chapter.title : "").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
+        .sensoryFeedback(DB.Haptic.done, trigger: doneMarks)
     }
-    private func mark(_ s: Step, _ status: ProgressStore.Status) { store.mark(s.id, status, ios: UIDevice.current.systemVersion) }
+    private func mark(_ s: Step, _ status: ProgressStore.Status) {
+        let wasFinished = steps.allSatisfy { store.entry($0.id) != nil }
+        store.mark(s.id, status, ios: UIDevice.current.systemVersion)
+        // Finishing the chapter plays its haptic from the pop-up, so don't play a second one here.
+        if status == .done, wasFinished || !steps.allSatisfy({ store.entry($0.id) != nil }) { doneMarks += 1 }
+    }
 
     private func icon(_ s: ProgressStore.Status?) -> String {
         switch s { case .done: "checkmark.circle.fill"; case .skipped: "arrow.uturn.forward.circle"; case .notApplicable: "minus.circle"; case nil: "circle" }
@@ -237,7 +246,7 @@ struct SearchResults: View {
                         Text(s.path(forMajor: Device.ios.major).joined(separator: " › ")).font(.caption).foregroundStyle(DB.textSecondary)
                     }.frame(maxWidth: .infinity, minHeight: DB.minTarget, alignment: .leading)
                     .padding(DB.Space.l).background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
-                }.buttonStyle(.plain)
+                }.buttonStyle(DBPressStyle())
             }
         }
     }
