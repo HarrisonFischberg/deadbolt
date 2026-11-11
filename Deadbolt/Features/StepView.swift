@@ -10,6 +10,7 @@ struct StepView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .footnote) private var badge: CGFloat = 24
     @State private var undoTask: Task<Void, Never>?
+    @State private var doneTaps = 0   // haptic trigger: the step's own status can't be one, because Done also moves to the next step
     @AccessibilityFocusState private var titleFocused: Bool
 
     init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
@@ -42,7 +43,7 @@ struct StepView: View {
             }.padding(DB.Space.xl) }
             .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
-        .sensoryFeedback(.success, trigger: store.entry(s.id)?.status == .done)
+        .sensoryFeedback(.success, trigger: doneTaps)
         .onChange(of: index) { _, _ in titleFocused = true }  // keep VoiceOver on the new step
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
@@ -117,6 +118,7 @@ struct StepView: View {
         let previous = store.entry(s.id)
         let before = store.state.entries
         store.mark(s.id, status, ios: UIDevice.current.systemVersion)
+        if status == .done { doneTaps += 1 }
         // Finishing a chapter: Home jumps straight to the main list and shows the pop-up, so don't also advance or pop here.
         let levelSteps = ContentStore.shared.steps(level: store.level ?? .everyday, ios: Device.ios)
         if Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: before, new: store.state.entries) != nil { return }
