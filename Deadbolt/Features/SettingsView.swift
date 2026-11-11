@@ -33,7 +33,7 @@ struct SettingsView: View {
                 } header: { Text("About") } footer: { Text("DeadBolt gives general information, not legal or professional advice. It can't see your settings, so you mark each step yourself.") }
             }
             .scrollContentBackground(.hidden).background(DB.paper)
-            .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { exportURL = store.exportFile() }
         }
@@ -52,6 +52,7 @@ struct PolicyView: View {
     }
     var body: some View {
         ScrollView { Text(text).padding(DB.Space.xl).frame(maxWidth: .infinity, alignment: .leading) }
-            .navigationTitle("Privacy policy").navigationBarTitleDisplayMode(.inline)
+            .background(DB.paper)
+            .navigationTitle("Privacy policy").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
     }
 }

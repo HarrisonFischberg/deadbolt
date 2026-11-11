@@ -12,7 +12,7 @@ struct RootView: View {
             else {
                 NavigationStack(path: $path) {
                     LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { showHome(animated: !reduceMotion) }
-                        .toolbar(.hidden, for: .navigationBar)
+                        .dbHeaderBar()
                         .navigationDestination(for: HomeRoute.self) { _ in
                             HomeView(path: $path, onSettings: { showingSettings = true })
                         }
@@ -39,12 +39,14 @@ struct RootView: View {
         }
         .animation(.default, value: store.deletedSnapshot != nil)
         #if DEBUG
-        // Store screenshots (store/screenshots.sh): `-shot step:<id>` or `-shot guide:<id>` opens that screen over Home.
+        // Store screenshots (store/screenshots.sh): `-shot step:<id>`, `-shot guide:<id>`, `-shot chapter:<id>` or `-shot sheet:settings` opens that screen over Home.
         .task {
             guard let shot = UserDefaults.standard.string(forKey: "shot")?.split(separator: ":").map(String.init), shot.count == 2 else { return }
             let content = ContentStore.shared
             try? await Task.sleep(for: .seconds(1))   // Home has to be on screen before its destinations exist
             if shot[0] == "guide", let g = content.guides.first(where: { $0.id == shot[1] }) { path.append(g) }
+            if shot[0] == "chapter", let c = content.chapters.first(where: { $0.id == shot[1] }) { path.append(c) }
+            if shot[0] == "sheet", shot[1] == "settings" { showingSettings = true }
             if shot[0] == "step", let s = content.step(id: shot[1]) {
                 path.append(StepRoute(steps: content.steps(level: store.level ?? .everyday, ios: Device.ios).filter { $0.chapter == s.chapter }, start: s))
             }
@@ -66,17 +68,27 @@ extension RootView {
 struct WelcomeView: View {
     @Environment(ProgressStore.self) private var store
     var body: some View {
-        ZStack { DB.paper.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: DB.Space.xl) {
-                Spacer()
-                Image(systemName: "lock.shield.fill").font(.system(size: 64)).foregroundStyle(DB.accent).accessibilityHidden(true)
-                Text("DeadBolt").font(.dbDisplay()).tracking(-1.5).accessibilityAddTraits(.isHeader)
-                Text("A guided walkthrough to tighten your iPhone's settings, one at a time.").font(.title3)
-                Text("iOS doesn't let apps see or change your settings, so DeadBolt can't check your work. It shows you where to go and why, and you tick each step off yourself. Nothing leaves your phone.")
-                    .foregroundStyle(DB.textSecondary)
-                Spacer()
-                Button("Continue") { store.finishOnboarding() }.buttonStyle(DBButtonStyle())
-            }.padding(DB.Space.xl)
+        NavigationStack {   // only for the indigo bar, which also turns the status bar light
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: DB.Space.l) {
+                        ShieldMark(width: 72, onHeader: true)
+                        Text("DeadBolt").font(.dbDisplay()).tracking(-1.5).foregroundStyle(DB.onHeader).accessibilityAddTraits(.isHeader)
+                    }
+                    .dbHeader()
+                    VStack(alignment: .leading, spacing: DB.Space.l) {
+                        Text("A guided walkthrough to tighten your iPhone's settings, one at a time.").font(.title3.weight(.semibold))
+                        Text("iOS doesn't let apps see or change your settings, so DeadBolt can't check your work. It shows you where to go and why, and you tick each step off yourself. Nothing leaves your phone.")
+                            .foregroundStyle(DB.textSecondary)
+                    }
+                    .dbSheet()
+                }
+            }
+            .background(DB.paper)
+            .safeAreaInset(edge: .bottom) {
+                Button("Continue") { store.finishOnboarding() }.buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)
+            }
+            .dbHeaderBar()
         }
     }
 }
@@ -94,10 +106,14 @@ struct LevelPickerView: View {
 
     /// Everything on the screen. Shown on one page when it fits; scrolls only on small phones or very large text.
     private var content: some View {
-        VStack(alignment: .leading, spacing: DB.Space.m) {
-            Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.accentText)
-            Text("Select your security level").font(.dbDisplay(.title)).tracking(-1).accessibilityAddTraits(.isHeader)
-            Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.textSecondary)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: DB.Space.s) {
+                Text("STEP 01 / PICK A LEVEL").font(.dbLabel).tracking(1).foregroundStyle(DB.onHeaderMuted)
+                Text("Select your security level").font(.dbDisplay(.title)).tracking(-1).foregroundStyle(DB.onHeader).accessibilityAddTraits(.isHeader)
+                Text("Each level includes the one before it.").font(.subheadline).foregroundStyle(DB.onHeader)
+            }
+            .dbHeader(bottom: DB.Space.l + DB.Radius.sheet)
+            VStack(alignment: .leading, spacing: DB.Space.m) {
             if isChanging {
                 Label(doneSoFar > 0
                       ? "Steps you've marked done (\(doneSoFar)) are kept as a guide. DeadBolt can't confirm them, so they aren't guaranteed."
@@ -107,9 +123,10 @@ struct LevelPickerView: View {
             }
             VStack(spacing: DB.Space.m) {
                 ForEach(Level.allCases) { l in LevelCard(level: l, isSelected: selected == l) { selected = l } }
-            }.padding(.top, DB.Space.xs)
+            }
+            }
+            .dbSheet()
         }
-        .padding(.horizontal, DB.Space.xl).padding(.vertical, DB.Space.l)
     }
 
     var body: some View {

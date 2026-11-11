@@ -16,15 +16,21 @@ struct StepView: View {
     init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
 
     private var s: Step { steps[index] }
+    private var chapterTitle: String { ContentStore.shared.chapters.first { $0.id == s.chapter }?.title ?? "Step" }
 
     var body: some View {
         ZStack { DB.paper.ignoresSafeArea()
-            ScrollView { VStack(alignment: .leading, spacing: DB.Space.l) {
-                Text("STEP \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.accentText)
-                BoltProgress(done: store.doneCount(in: steps), total: steps.count)
-                Text(s.title).font(.dbDisplay(.title)).tracking(-1)
-                    .accessibilityAddTraits(.isHeader).accessibilityFocused($titleFocused)
-                Text(s.why).foregroundStyle(DB.textSecondary)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: DB.Space.m) {
+                    Text("\(chapterTitle.uppercased()) · \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
+                        .accessibilityLabel("\(chapterTitle), step \(index + 1) of \(steps.count)")
+                    Text(s.title).font(.dbDisplay(.title)).tracking(-1).foregroundStyle(DB.onHeader)
+                        .accessibilityAddTraits(.isHeader).accessibilityFocused($titleFocused)
+                    Pips(handled: steps.map { store.entry($0.id) != nil }, current: index, onHeader: true).padding(.top, DB.Space.xs)
+                }
+                .dbHeader(bottom: DB.Space.l + DB.Radius.sheet)
+                VStack(alignment: .leading, spacing: DB.Space.l) {
+                Text(s.why)
                 verifiedBadge
                 if s.kind == .setting { Breadcrumb(path: s.path(forMajor: Device.ios.major)) }
                 else { Label(s.kind == .offDevice ? "Done outside Settings" : "Good to know", systemImage: "info.circle").font(.footnote.weight(.semibold)).foregroundStyle(DB.accentText) }
@@ -40,12 +46,14 @@ struct StepView: View {
                 if let t = s.tradeoff { TradeoffNote(text: t) }
                 if typeSize.isAccessibilitySize { actions }
                 if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios). This is your own note; DeadBolt can't confirm it.").font(.footnote).foregroundStyle(DB.textSecondary) }
-            }.padding(DB.Space.xl) }
+                }
+                .dbSheet()
+            } }
             .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
         .sensoryFeedback(.success, trigger: doneTaps)
         .onChange(of: index) { _, _ in titleFocused = true }  // keep VoiceOver on the new step
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.inline).dbHeaderBar()
         .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
             Button { goBack() } label: { Image(systemName: "chevron.up") }.disabled(index == 0).accessibilityLabel("Previous step")
             Button { index += 1 } label: { Image(systemName: "chevron.down") }.disabled(index == steps.count - 1).accessibilityLabel("Next step")
