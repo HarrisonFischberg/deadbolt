@@ -88,6 +88,14 @@ final class PrivacyTests: XCTestCase {
         XCTAssertTrue(text.contains("auto-lock")); XCTAssertTrue(text.contains("done"))
     }
 
+    func testDeleteRemovesTheExportCopy() throws {
+        let s = ProgressStore(url: tmp())
+        s.mark("auto-lock", .done, ios: "18.0")
+        let url = try XCTUnwrap(s.exportFile())
+        s.reset()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     func testPrivacyManifestDeclaresNoTrackingOrCollection() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
