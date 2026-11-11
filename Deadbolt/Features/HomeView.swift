@@ -153,6 +153,7 @@ struct ChapterRow: View {
 
 struct ChapterView: View {
     @Environment(ProgressStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let chapter: Chapter, steps: [Step]
     var body: some View {
         List(steps) { s in
@@ -178,16 +179,17 @@ struct ChapterView: View {
         .scrollContentBackground(.hidden).background(DB.paper)
         .contentMargins(.top, DB.Space.l, for: .scrollContent)
         .safeAreaInset(edge: .top, spacing: 0) {
+            // Pinned, so at accessibility text sizes it would leave no room for the list: the title moves to the bar instead.
             let handled = steps.map { store.entry($0.id) != nil }
-            VStack(alignment: .leading, spacing: DB.Space.s) {
+            if !typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: DB.Space.s) {
                 Text("CHAPTER · \(handled.filter { $0 }.count) OF \(steps.count) HANDLED").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
                 Text(chapter.title).font(.dbDisplay(.title)).tracking(-1).foregroundStyle(DB.onHeader).accessibilityAddTraits(.isHeader)
                 Text(chapter.summary).font(.subheadline).foregroundStyle(DB.onHeader)
                 Pips(handled: handled, onHeader: true).padding(.top, DB.Space.xs)
             }
-            .dbHeader(bottom: DB.Space.l)
+            .dbHeader(bottom: DB.Space.l) }
         }
-        .navigationBarTitleDisplayMode(.inline).dbHeaderBar()
+        .navigationTitle(typeSize.isAccessibilitySize ? chapter.title : "").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
     }
     private func mark(_ s: Step, _ status: ProgressStore.Status) { store.mark(s.id, status, ios: UIDevice.current.systemVersion) }
 

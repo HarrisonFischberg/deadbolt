@@ -9,7 +9,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Section {
                     Picker("Appearance", selection: $appearance) {
                         ForEach(Appearance.allCases) { Text($0.name).tag($0) }
@@ -31,7 +31,7 @@ struct SettingsView: View {
                     LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                     LabeledContent("Settings paths checked on", value: catalog.verifiedOn.map { "iOS \($0)" } ?? "Not yet")
                 } header: { Text("About") } footer: { Text("DeadBolt gives general information, not legal or professional advice. It can't see your settings, so you mark each step yourself.") }
-            }
+            }.listRowBackground(DB.card) }   // rows on the card token, like every other list
             .scrollContentBackground(.hidden).background(DB.paper)
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
