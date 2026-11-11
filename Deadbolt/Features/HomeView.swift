@@ -6,6 +6,7 @@ struct HomeView: View {
     let onSettings: () -> Void
     @State private var query = ""
     @State private var celebrating: Chapter?
+    @ScaledMetric(relativeTo: .largeTitle) private var bigCount: CGFloat = 84
     private let content = ContentStore.shared
 
     private var level: Level { store.level ?? .everyday }
@@ -15,41 +16,62 @@ struct HomeView: View {
         steps.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.why.localizedCaseInsensitiveContains(query) || $0.path(forMajor: Device.ios.major).joined(separator: " ").localizedCaseInsensitiveContains(query) }
     }
 
+    private var handled: Int { store.doneCount(in: steps) }
+    /// Chapters that have steps at this level, with which of those steps are handled.
+    private var chapters: [(chapter: Chapter, steps: [Step])] {
+        content.chapters.map { ch in (ch, steps.filter { $0.chapter == ch.id }) }.filter { !$0.steps.isEmpty }
+    }
+    /// The first step not handled yet, with its chapter's steps so Step can move through them.
+    private var next: (step: Step, chapter: Chapter, steps: [Step])? {
+        guard let s = steps.first(where: { store.entry($0.id) == nil }),
+              let ch = chapters.first(where: { $0.chapter.id == s.chapter }) else { return nil }
+        return (s, ch.chapter, ch.steps)
+    }
+
     var body: some View {
         Group {
-            ZStack { DB.paper.ignoresSafeArea()
-                ScrollView { LazyVStack(alignment: .leading, spacing: DB.Space.l) {
-                    Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.accentText)
-                    BoltProgress(done: store.doneCount(in: steps), total: steps.count)
-                    Text("\(store.doneCount(in: steps)) of \(steps.count) steps handled").font(.subheadline).foregroundStyle(DB.textSecondary)
-                    if let n = store.carriedOverNote {
-                        CarryOverNote(count: n) { store.carriedOverNote = nil }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if query.isEmpty { hero } else {
+                        Text(matches.count == 1 ? "1 STEP FOUND" : "\(matches.count) STEPS FOUND").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
+                            .dbHeader(bottom: DB.Space.l)
                     }
-                    if let from = store.iosChange(current: UIDevice.current.systemVersion) {
-                        let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
-                        UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
-                                     recheck: { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) },
-                                     dismiss: { store.acknowledgeIOS(UIDevice.current.systemVersion) })
-                    }
-                    if !query.isEmpty {
-                        SearchResults(matches: matches, query: query)
-                    } else {
-                    SituationGuideGrid(guides: content.guides)
-                    Text("CHAPTERS").font(.dbLabel).tracking(1).foregroundStyle(DB.textSecondary).padding(.top, DB.Space.s)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(content.chapters) { ch in
-                        let chSteps = steps.filter { $0.chapter == ch.id }
-                        if !chSteps.isEmpty {
-                            NavigationLink(value: ch) { ChapterRow(chapter: ch, done: store.doneCount(in: chSteps), total: chSteps.count) }
-                                .buttonStyle(.plain)
+                    LazyVStack(alignment: .leading, spacing: DB.Space.xl) {
+                        if !query.isEmpty {
+                            LazyVStack(alignment: .leading, spacing: DB.Space.l) { SearchResults(matches: matches, query: query) }.padding(.top, DB.Space.xl)
+                        } else if steps.isEmpty {
+                            Text("No steps for this level on your iOS version.").foregroundStyle(DB.textSecondary).padding(.top, DB.Space.xl)
+                        } else {
+                            nextCard.padding(.top, -48)   // sits half on the header
+                            if let n = store.carriedOverNote {
+                                CarryOverNote(count: n) { store.carriedOverNote = nil }
+                            }
+                            if let from = store.iosChange(current: UIDevice.current.systemVersion) {
+                                let ids = steps.filter { $0.recheckAfterUpdate && store.entry($0.id) != nil }.map(\.id)
+                                UpdateBanner(from: from, to: UIDevice.current.systemVersion, count: ids.count,
+                                             recheck: { store.recheck(ids); store.acknowledgeIOS(UIDevice.current.systemVersion) },
+                                             dismiss: { store.acknowledgeIOS(UIDevice.current.systemVersion) })
+                            }
+                            SituationGuideStrip(guides: content.guides)
+                            VStack(alignment: .leading, spacing: DB.Space.m) {
+                                Text("Chapters").font(.dbSection).tracking(-0.5).accessibilityAddTraits(.isHeader)
+                                VStack(spacing: 0) {
+                                    ForEach(Array(chapters.enumerated()), id: \.element.chapter.id) { i, ch in
+                                        if i > 0 { Divider().padding(.leading, DB.Space.l) }
+                                        NavigationLink(value: ch.chapter) { ChapterRow(chapter: ch.chapter, handled: ch.steps.map { store.entry($0.id) != nil }) }
+                                            .buttonStyle(.plain)
+                                    }
+                                }
+                                .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+                            }
                         }
                     }
-                    } 
-                    if steps.isEmpty { Text("No steps for this level on your iOS version.").foregroundStyle(DB.textSecondary) }
-                }.padding(DB.Space.xl) }
+                    .padding(.horizontal, DB.Space.xl).padding(.bottom, DB.Space.xxl)
+                }
             }
+            .background(DB.paper)
             .onAppear { if store.state.lastSeenIOS == nil { store.acknowledgeIOS(UIDevice.current.systemVersion) } }
-            .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.large)
+            .navigationTitle("DeadBolt").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search steps")   // at the top, under the title; the default bottom placement floated over the chapter cards
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(action: onSettings)  { Label("Settings", systemImage: "gearshape") }
@@ -71,31 +93,76 @@ struct HomeView: View {
         }
         .overlay {
             if let ch = celebrating {
-                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil }) { celebrating = nil }
+                CelebrationView(chapter: ch, finishedEverything: steps.allSatisfy { store.entry($0.id) != nil },
+                                handled: handled, total: steps.count) { celebrating = nil }
                     .transition(.opacity)
             }
         }
+    }
+
+    /// The count in heavy type beside the shield that fills with it. The shield drops out before the text is squeezed.
+    private var hero: some View {
+        let count = VStack(alignment: .leading, spacing: 0) {
+            Text("\(level.name.uppercased()) · iOS \(UIDevice.current.systemVersion)").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
+            Text("\(handled)").font(.system(size: bigCount, weight: .black)).tracking(-3).foregroundStyle(DB.onHeader)
+            Text("of \(steps.count) steps handled").font(.title3.weight(.semibold)).foregroundStyle(DB.onHeader)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(level.name) level, iOS \(UIDevice.current.systemVersion). \(handled) of \(steps.count) steps handled")
+        let fraction = Double(handled) / Double(max(steps.count, 1))
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center) { count.fixedSize(); Spacer(minLength: DB.Space.l); ShieldGauge(fraction: fraction) }
+            HStack(alignment: .center) { count.fixedSize(); Spacer(minLength: DB.Space.l); ShieldGauge(fraction: fraction, width: 84) }
+            count
+        }
+        .dbHeader(bottom: 72)
+    }
+
+    /// The only filled button on Home: opens the first step not handled yet.
+    private var nextCard: some View {
+        VStack(alignment: .leading, spacing: DB.Space.m) {
+            if let next {
+                let position = (next.steps.firstIndex(of: next.step) ?? 0) + 1
+                VStack(alignment: .leading, spacing: DB.Space.xs) {
+                    Text("NEXT · STEP \(position) OF \(next.steps.count)").font(.dbLabel).foregroundStyle(DB.accentText)
+                    Text(next.step.title).font(.title3.weight(.bold))
+                    Text(next.chapter.title).font(.footnote).foregroundStyle(DB.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Next: \(next.step.title). Step \(position) of \(next.steps.count) in \(next.chapter.title)")
+                Button("Continue") { path.append(StepRoute(steps: next.steps, start: next.step)) }.buttonStyle(DBButtonStyle())
+            } else {
+                Text("Every step handled").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text("This is your own record. DeadBolt can't see or confirm your settings.").font(.footnote).foregroundStyle(DB.textSecondary)
+            }
+        }
+        .padding(DB.Space.l).frame(maxWidth: .infinity, alignment: .leading)
+        .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+        .dbRaised()
     }
 }
 
 extension Chapter: Hashable { func hash(into h: inout Hasher) { h.combine(id) } }
 
+/// A chapter in Home's grouped card: title, a pip per step, the count.
 struct ChapterRow: View {
-    let chapter: Chapter, done: Int, total: Int
+    let chapter: Chapter, handled: [Bool]
+    private var done: Int { handled.filter { $0 }.count }
     var body: some View {
-        HStack(spacing: DB.Space.l) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(chapter.title).font(.headline)
-                Text(chapter.summary).font(.footnote).foregroundStyle(DB.textSecondary).multilineTextAlignment(.leading)
+        HStack(spacing: DB.Space.m) {
+            VStack(alignment: .leading, spacing: DB.Space.s) {
+                Text(chapter.title).font(.headline).multilineTextAlignment(.leading)
+                Pips(handled: handled)
             }
             Spacer(minLength: DB.Space.s)
-            Text("\(done)/\(total)").font(.dbLabel).foregroundStyle(done == total ? DB.accentText : .secondary)
-            Image(systemName: done == total ? "checkmark.circle.fill" : "chevron.right").foregroundStyle(DB.accentText).accessibilityHidden(true)
+            Text("\(done)/\(handled.count)").font(.dbLabel).foregroundStyle(done == handled.count ? DB.accentText : DB.textSecondary)
+            Image(systemName: done == handled.count ? "checkmark.shield.fill" : "chevron.right")
+                .font(done == handled.count ? .body : .footnote.weight(.semibold))
+                .foregroundStyle(done == handled.count ? DB.accentText : DB.textSecondary).frame(width: 22).accessibilityHidden(true)
         }
-        .padding(DB.Space.l).frame(minHeight: DB.minTarget)
-        .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.card))
+        .padding(DB.Space.l).frame(minHeight: DB.minTarget).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(chapter.title), \(done) of \(total) done")
+        .accessibilityLabel("\(chapter.title), \(done) of \(handled.count) done")
     }
 }
 
@@ -124,7 +191,17 @@ struct ChapterView: View {
             }
         }
         .scrollContentBackground(.hidden).background(DB.paper)
-        .navigationTitle(chapter.title).navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            let handled = steps.map { store.entry($0.id) != nil }
+            VStack(alignment: .leading, spacing: DB.Space.s) {
+                Text("CHAPTER · \(handled.filter { $0 }.count) OF \(steps.count) HANDLED").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
+                Text(chapter.title).font(.dbDisplay(.title)).tracking(-1).foregroundStyle(DB.onHeader).accessibilityAddTraits(.isHeader)
+                Text(chapter.summary).font(.subheadline).foregroundStyle(DB.onHeader)
+                Pips(handled: handled, onHeader: true).padding(.top, DB.Space.xs)
+            }
+            .dbHeader(bottom: DB.Space.l)
+        }
+        .navigationBarTitleDisplayMode(.inline).dbHeaderBar()
     }
     private func mark(_ s: Step, _ status: ProgressStore.Status) { store.mark(s.id, status, ios: UIDevice.current.systemVersion) }
 
@@ -145,7 +222,7 @@ struct UpdateBanner: View {
             Text(count > 0 ? "Settings sometimes move or reset after an update. \(count) of your finished steps are worth a second look." : "Settings sometimes move or reset after an update. Nothing you've finished needs a re-check.")
                 .font(.footnote).foregroundStyle(DB.textSecondary)
             HStack(spacing: DB.Space.s) {
-                if count > 0 { Button("Re-check \(count)", action: recheck).buttonStyle(DBButtonStyle()) }
+                if count > 0 { Button("Re-check \(count)", action: recheck).buttonStyle(DBButtonStyle(kind: .secondary)) }   // Home's one filled button is Continue
                 Button("Dismiss", action: dismiss).buttonStyle(DBButtonStyle(kind: .secondary))
             }
         }
