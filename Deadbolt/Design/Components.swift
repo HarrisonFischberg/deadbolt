@@ -101,7 +101,7 @@ struct Breadcrumb: View {
         .padding(DB.Space.m).frame(maxWidth: .infinity, alignment: .leading)
         .background(DB.card, in: RoundedRectangle(cornerRadius: DB.Radius.chip))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("In Settings: " + path.dropFirst().joined(separator: ", then "))
+        .accessibilityLabel(path.first == "Settings" ? "In Settings: " + path.dropFirst().joined(separator: ", then ") : path.joined(separator: ", then "))
     }
 }
 
