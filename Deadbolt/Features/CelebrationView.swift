@@ -58,7 +58,7 @@ struct CelebrationView: View {
             .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.3), value: appeared)
         }
         .accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
-        .sensoryFeedback(.success, trigger: appeared)
+        .sensoryFeedback(DB.Haptic.done, trigger: appeared)
         .onAppear {
             appeared = true
             AccessibilityNotification.Announcement("Great work! \(message)").post()

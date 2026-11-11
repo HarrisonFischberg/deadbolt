@@ -67,11 +67,24 @@ enum DB {
     enum Space { static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24, xxl: CGFloat = 32 }
     /// tile: icon tiles inside rows. chip: notes and small tiles. button, card. sheet: the paper sheet under a header.
     enum Radius { static let tile: CGFloat = 8, chip: CGFloat = 12, card: CGFloat = 20, button: CGFloat = 16, sheet: CGFloat = 28 }
-    /// move: things that travel or fill (springy). select: selection and fades. Both are skipped under Reduce Motion.
+    /// move: things that travel or fill (springy). select: selection and fades. press: touch-down on cards and rows.
+    /// All are skipped under Reduce Motion (the state still changes, instantly).
     enum Motion {
         static let move = Animation.spring(duration: 0.3, bounce: 0.3)
         static let fill = Animation.spring(duration: 0.7, bounce: 0.2)
         static let select = Animation.easeOut(duration: 0.18)
+        static let press = Animation.easeOut(duration: 0.1)
+        /// How far a pressed button or card dips.
+        static let pressScale: CGFloat = 0.97
+    }
+    /// The only haptics the app plays. Named by what happened, not by how it feels.
+    enum Haptic {
+        /// A step marked done, or a chapter finished.
+        static let done = SensoryFeedback.success
+        /// A different level picked on the level screen.
+        static let pick = SensoryFeedback.selection
+        /// Everything deleted (Undo is on screen).
+        static let deleted = SensoryFeedback.warning
     }
     static let minTarget: CGFloat = 44
 
@@ -124,7 +137,9 @@ extension Font {
 
 extension View {
     /// Springy for physical moves; instant when Reduce Motion is on.
-    func dbSpring<V: Equatable>(value: V) -> some View { modifier(DBSpring(value: value)) }
+    func dbSpring<V: Equatable>(value: V) -> some View { dbAnimation(DB.Motion.move, value: value) }
+    /// Any motion token; instant when Reduce Motion is on.
+    func dbAnimation<V: Equatable>(_ animation: Animation, value: V) -> some View { modifier(DBAnimation(animation: animation, value: value)) }
 
     /// The indigo header block at the top of a scrolling page. `bottom` is the space under its content;
     /// add `DB.Radius.sheet` when a `dbSheet()` follows, because the sheet slides up over that much.
@@ -151,8 +166,14 @@ extension View {
     func dbRaised() -> some View { shadow(color: .black.opacity(0.12), radius: 16, y: 6) }
 }
 
-private struct DBSpring<V: Equatable>: ViewModifier {
+private struct DBAnimation<V: Equatable>: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduce
+    let animation: Animation
     let value: V
-    func body(content: Content) -> some View { content.animation(reduce ? nil : DB.Motion.move, value: value) }
+    func body(content: Content) -> some View { content.animation(reduce ? nil : animation, value: value) }
+}
+
+/// `withAnimation` with a motion token; instant when Reduce Motion is on.
+@MainActor func dbAnimate(_ animation: Animation = DB.Motion.select, _ body: () -> Void) {
+    withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, body)
 }

@@ -23,7 +23,7 @@ struct SituationGuideStrip: View {
 
     private var chips: some View {
         ForEach(guides) { g in
-            NavigationLink(value: g) { SituationGuideChip(guide: g, fills: typeSize.isAccessibilitySize) }.buttonStyle(.plain)
+            NavigationLink(value: g) { SituationGuideChip(guide: g, fills: typeSize.isAccessibilitySize) }.buttonStyle(DBPressStyle())
         }
     }
 }
@@ -84,7 +84,7 @@ struct SituationGuideView: View {
                 VStack(spacing: DB.Space.m) {
                     ForEach(steps) { s in
                         NavigationLink(value: StepRoute(steps: steps, start: s)) { GuideStepRow(step: s, status: store.entry(s.id)?.status, userLevel: store.level) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(DBPressStyle())
                     }
                 }
                 if steps.isEmpty { Text("None of these steps apply to your iOS version.").foregroundStyle(DB.textSecondary) }

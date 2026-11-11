@@ -13,8 +13,21 @@ struct DBButtonStyle: ButtonStyle {
         .foregroundStyle(kind == .primary ? Color.white : DB.accentText)
         .background(kind == .primary ? DB.accentFill : DB.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DB.Radius.button))
         .opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
-        .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        .scaleEffect(configuration.isPressed ? DB.Motion.pressScale : 1)
         .dbSpring(value: configuration.isPressed)
+    }
+}
+
+/// Pressed state for things you tap to open or pick: cards dip, rows inside a grouped card tint like a system row.
+struct DBPressStyle: ButtonStyle {
+    var row = false
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .background(Color.primary.opacity(row && pressed ? 0.08 : 0))
+            .opacity(!row && pressed ? 0.8 : 1)
+            .scaleEffect(!row && pressed ? DB.Motion.pressScale : 1)
+            .dbAnimation(DB.Motion.press, value: pressed)
     }
 }
 
@@ -74,7 +87,7 @@ struct LevelCard: View {
                         lineWidth: isSelected ? 3 : 1))
             .shadow(color: (level == .lockdown ? DB.warningFill : level == .secure ? DB.accentFill : .black).opacity(isSelected ? 0.35 : 0.08), radius: isSelected ? 14 : 8, y: 4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DBPressStyle())
         .animation(reduceMotion ? nil : DB.Motion.select, value: isSelected)   // no bounce: overshoot made opacity and shadow flicker
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityLabel("\(level.name), \(level.badge.lowercased()). \(level.blurb) About \(level.minutes) minutes.")
@@ -188,7 +201,7 @@ struct Pips: View {
             }
         }
         .frame(height: 10)
-        .dbSpring(value: handled)
+        .dbSpring(value: handled).dbSpring(value: current)
         .accessibilityHidden(true)
     }
 }
