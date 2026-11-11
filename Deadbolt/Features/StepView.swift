@@ -7,7 +7,6 @@ struct StepView: View {
     @State var index: Int
     @State private var undo: (id: String, previous: ProgressStore.Entry?, index: Int)?
     private let checks: DeviceChecking = LiveDeviceChecks()
-    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .footnote) private var badge: CGFloat = 24
     @State private var undoTask: Task<Void, Never>?
     @State private var doneTaps = 0   // haptic trigger: the step's own status can't be one, because Done also moves to the next step
@@ -20,7 +19,8 @@ struct StepView: View {
 
     var body: some View {
         ZStack { DB.paper.ignoresSafeArea()
-            ScrollView { VStack(alignment: .leading, spacing: 0) {
+            // The buttons sit at the end of the page: at the bottom of the screen when the step is short, after the copy when it is long, so they never cover it.
+            GeometryReader { geo in ScrollViewReader { proxy in ScrollView { VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: DB.Space.m) {
                     Text("\(chapterTitle.uppercased()) · \(String(format: "%02d", index + 1)) / \(String(format: "%02d", steps.count))").font(.dbLabel).foregroundStyle(DB.onHeaderMuted)
                         .accessibilityLabel("\(chapterTitle), step \(index + 1) of \(steps.count)")
@@ -28,7 +28,7 @@ struct StepView: View {
                         .accessibilityAddTraits(.isHeader).accessibilityFocused($titleFocused)
                     Pips(handled: steps.map { store.entry($0.id) != nil }, current: index, onHeader: true).padding(.top, DB.Space.xs)
                 }
-                .dbHeader(bottom: DB.Space.l + DB.Radius.sheet)
+                .dbHeader(bottom: DB.Space.l + DB.Radius.sheet).id("top")
                 VStack(alignment: .leading, spacing: DB.Space.l) {
                 Text(s.why)
                 verifiedBadge
@@ -44,12 +44,15 @@ struct StepView: View {
                     }
                 }
                 if let t = s.tradeoff { TradeoffNote(text: t) }
-                if typeSize.isAccessibilitySize { actions }
                 if let e = store.entry(s.id) { Text("Marked \(label(e.status)) on iOS \(e.ios). This is your own note; DeadBolt can't confirm it.").font(.footnote).foregroundStyle(DB.textSecondary) }
+                Spacer(minLength: 0)
+                actions
                 }
+                .frame(maxHeight: .infinity, alignment: .top)
                 .dbSheet()
+            }.frame(minHeight: geo.size.height) }
+            .onChange(of: index) { _, _ in proxy.scrollTo("top", anchor: .top) }  // a new step starts at its title
             } }
-            .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
         }
         .sensoryFeedback(.success, trigger: doneTaps)
         .onChange(of: index) { _, _ in titleFocused = true }  // keep VoiceOver on the new step
@@ -60,7 +63,6 @@ struct StepView: View {
         } }
     }
 
-    /// Pinned at the bottom normally; scrolls with the content at accessibility text sizes so it doesn't crowd the step.
     private var actions: some View {
         VStack(spacing: DB.Space.s) {
             Button("Done") { record(.done) }.buttonStyle(DBButtonStyle())
@@ -75,11 +77,6 @@ struct StepView: View {
                     VStack(spacing: DB.Space.xs) { previousButton; savedUndo }
                 }
             }
-        }
-        .padding(typeSize.isAccessibilitySize ? 0 : DB.Space.xl).background(DB.paper)
-        .overlay(alignment: .top) {   // soft edge instead of copy being cut off
-            LinearGradient(colors: [DB.paper.opacity(0), DB.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 18).offset(y: -18).allowsHitTesting(false)
         }
     }
 
