@@ -38,6 +38,18 @@ struct RootView: View {
             }
         }
         .animation(.default, value: store.deletedSnapshot != nil)
+        #if DEBUG
+        // Store screenshots (store/screenshots.sh): `-shot step:<id>` or `-shot guide:<id>` opens that screen over Home.
+        .task {
+            guard let shot = UserDefaults.standard.string(forKey: "shot")?.split(separator: ":").map(String.init), shot.count == 2 else { return }
+            let content = ContentStore.shared
+            try? await Task.sleep(for: .seconds(1))   // Home has to be on screen before its destinations exist
+            if shot[0] == "guide", let g = content.guides.first(where: { $0.id == shot[1] }) { path.append(g) }
+            if shot[0] == "step", let s = content.step(id: shot[1]) {
+                path.append(StepRoute(steps: content.steps(level: store.level ?? .everyday, ios: Device.ios).filter { $0.chapter == s.chapter }, start: s))
+            }
+        }
+        #endif
     }
 }
 
