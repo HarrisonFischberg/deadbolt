@@ -31,7 +31,7 @@ without a reason block Gate A.
 | Share / copy / export | present | Export my progress via share sheet. | SettingsView.swift |
 | Dark mode | present | Light and dark checked in the simulator. | docs/design/screenshots |
 | Dynamic Type | present | Checked at accessibility-extra-extra-extra-large; fixes applied. | docs/design/screenshots/a11y-xxxl-home.png |
-| Reduce Motion | present | Springs go instant. The two toast withAnimation calls ignore it (minor). | Theme.swift dbSpring |
+| Reduce Motion | present | Springs and fades go instant (`dbAnimation`, `dbAnimate`). The delete toast fades instead of sliding. | Theme.swift dbSpring |
 | High contrast | missing | Not tested. |  |
 | VoiceOver labels and 44pt targets | present | Labels in code and 44pt minimums; not tested with VoiceOver. | Components.swift |
 | Gestures have visible alternatives | present | Swipe actions have on-screen buttons in the step view. |  |

@@ -88,6 +88,7 @@ Rounded: tiles 8, chips and notes 12, buttons 16, cards 20, sheet 28. Rows insid
 ## Components
 Code: `Deadbolt/Design/Components.swift`.
 - Button (primary, secondary; default, pressed, disabled).
+- Press style (`DBPressStyle`): the pressed state for every card or row you tap to open or pick. Cards dip, rows in a grouped card tint.
 - Level card (selected/unselected).
 - Shield gauge and shield mark.
 - Pips: one per step, filled when handled, taller for the step on screen; on header or on card. Always next to a written count.
@@ -99,8 +100,10 @@ Code: `Deadbolt/Design/Components.swift`.
 Tokens in `DB.Motion`; all of it is skipped under Reduce Motion.
 - `move` (spring, 0.3s): presses, pips filling.
 - `fill` (spring, 0.7s): the shield rising to a new count on Home and in the chapter pop-up.
-- `select` (ease-out, 0.18s): selection and fades.
-- Haptics: success on Done and on finishing a chapter. Nothing else.
+- `select` (ease-out, 0.18s): selection and fades, including one step fading into the next.
+- `press` (ease-out, 0.1s) with `pressScale` 0.97: touch-down on buttons and cards. Rows and text fields don't scale.
+- Haptics (`DB.Haptic`): success on Done and on finishing a chapter (one tap, never both), selection when the level changes, warning when everything is deleted. Nothing else.
+- What each control does when touched is listed in `docs/interaction-matrix.md`.
 
 ## Do's and Don'ts
 ### Do:
