@@ -14,7 +14,12 @@ struct RootView: View {
                     LevelPickerView(initial: store.level ?? .secure, isChanging: store.level != nil) { showHome(animated: !reduceMotion) }
                         .toolbar(.hidden, for: .navigationBar)
                         .navigationDestination(for: HomeRoute.self) { _ in
+                            #if DEBUG
+                            if let d = DesignDirection.current { ExploreHome(direction: d, path: $path, onSettings: { showingSettings = true }) }
+                            else { HomeView(path: $path, onSettings: { showingSettings = true }) }
+                            #else
                             HomeView(path: $path, onSettings: { showingSettings = true })
+                            #endif
                         }
                 }
                 // Launch with a saved level (or Undo after Delete) lands on Home; deleting everything goes back to the root.
