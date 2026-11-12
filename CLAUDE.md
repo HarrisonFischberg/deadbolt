@@ -11,7 +11,7 @@ Non-negotiables:
 - **Honest copy:** "hardened"/"tightened", never "secure"/"unhackable"; state trade-offs; border/protest guidance is "not legal advice".
 - Step `id`s are permanent (saved progress is keyed on them). Don't rename them.
 - Settings paths in `docs/CONTENT.md` are unverified drafts. Mark anything you verify with the iOS version you checked it on.
-- Design (decided 2026-11-08): **Vault Indigo** is the only theme (main #2E4BA8, accent #A8352E, supporting #535E83); Classic Blue was removed 2026-11-09. Appearance is Match System (default) / Light / Dark. bold type, mono labels, shield-lock icon, springy motion, haptics. Tokens in `Deadbolt/Design/Theme.swift`, rules in `DESIGN.md`. Respect Reduce Motion and Dynamic Type.
+- Design (decided 2026-11-08): **Vault Indigo** is the only theme (main #2E4BA8, accent #A8352E, supporting #535E83); Classic Blue was removed 2026-11-09. Appearance is Match System (default) / Light / Dark. Layout is **Keyhole** (decided 2026-11-10): indigo header over a paper sheet, the icon's shield as the progress gauge, one filled button per screen. Bold type, mono labels, springy motion, haptics. Tokens in `Deadbolt/Design/Theme.swift`, rules in `DESIGN.md`. The shield only ever counts steps the user marked; never caption it as protected or safe. Respect Reduce Motion and Dynamic Type.
 
 ## Releasing to the App Store
 
