@@ -1,5 +1,26 @@
-DeadBolt needs no account and never uses the network. There is nothing to sign in to.
+Screen recording: attached. Recorded on a physical iPhone running the latest iOS, starting at app launch from a fresh install.
 
-It is a checklist. Pick a level on first launch, open any step, and it shows what the setting does and the path to it in the Settings app. iOS does not let apps read or change these settings, so the user changes each one in Settings and then marks the step done, skipped or not applicable. The app only checks whether a passcode is set and which iOS version is installed.
+1. PURPOSE AND AUDIENCE
+DeadBolt is a guided checklist for tightening an iPhone's security and privacy settings. It is for everyday iPhone owners who know they should protect their phone but don't know which settings matter or where to find them, and for people at higher risk such as travelers, journalists, and people worried that someone close to them can get into their phone. The useful settings (Stolen Device Protection, Advanced Data Protection, two-factor authentication, AirDrop, app tracking and more) are spread across many screens of the Settings app. DeadBolt puts 50 of them in order across 8 chapters, explains in plain language what each one does and what it costs, shows where it is in Settings, and keeps track of which ones the user has done.
 
-The border, protest and other guides are general information and say so in the app.
+2. HOW TO USE IT (no login, no setup, no sample files)
+- There is no account or sign-in. Launch the app and it is ready.
+- First launch: a welcome screen, then choose a level: Everyday (the basics, about 15 minutes), Secure (adds tracking, network and account steps) or Lockdown (most restrictive). Each level includes the one before it.
+- Home lists chapters with progress, plus situation guides and search. Tap a chapter, then a step. Each step shows why it matters, the path in Settings as text (for example Settings > Face ID & Passcode > Stolen Device Protection), short instructions, and any trade-off.
+- iOS does not let apps read or change system settings, so the user makes the change in the Settings app, returns, and taps Done, Skip or Doesn't apply. The app uses no private Settings URLs.
+- Two steps check the device itself: whether a passcode is set (LocalAuthentication) and whether the iOS version is older than the newest version the app knows about. Nothing else is detected, and the app says so on screen.
+- Situation guides: Crossing a border, Going to a protest, Protecting sources, and Someone may have access to my phone. Border and protest guides are labeled general information, not legal advice. The last guide points to Apple's Safety Check and warns that changing settings can be noticed by the other person.
+- After an iOS update, the app offers to re-check finished steps that an update can move or reset.
+- The gear icon opens Settings: appearance, export progress (share sheet), delete all data, the privacy policy, and Send Debug Logs, which opens a pre-filled draft in the user's own email app. The app itself sends nothing.
+
+3. ACCOUNTS, USER CONTENT, PAYMENTS
+None. No account creation (so no account deletion is needed), no user-generated content shared with anyone, no in-app purchases or subscriptions, no ads. Every feature is available immediately.
+
+4. EXTERNAL SERVICES
+None. The app has no networking code and works fully offline, including in Airplane Mode. All content ships in the app bundle. There are no analytics, crash reporting, authentication, payment, data or AI services, and no third-party SDKs. Progress is saved in a local file on the device and is not synced. Privacy label: Data Not Collected.
+
+5. REGIONS
+The app and its content are the same in every region (English only). Some Apple features it describes depend on Apple's own availability, for example iCloud Private Relay is not offered in some countries and Advanced Data Protection is not available to new users in the UK, and the carrier steps depend on the user's carrier. Users mark those steps Doesn't apply.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. The app is not in a regulated industry, provides no legal, financial or medical service, and contains no licensed third-party content. It names Apple features (Face ID, iCloud, Safety Check, Lockdown Mode) only to tell users where to find them. DeadBolt is not affiliated with or endorsed by Apple.
