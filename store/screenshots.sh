@@ -5,7 +5,7 @@
 # Needs Xcode with the iPhone 17 Pro Max simulator, and python3 with Pillow.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BUNDLE=com.harrisonfischberg.deadbolt
+BUNDLE=app.rarecreatures.deadbolt
 RAW=build/shots/raw
 mkdir -p "$RAW"
 
