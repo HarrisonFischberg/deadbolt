@@ -9,7 +9,7 @@
 
 DeadBolt has **never shipped**. Today every path stops before archiving:
 
-- There is no App Store Connect record for `com.harrisonfischberg.deadbolt`, and the bundle ID
+- There is no App Store Connect record for `app.rarecreatures.deadbolt`, and the bundle ID
   isn't registered. The name isn't cleared yet, so Harold creates the record himself (Apps > + >
   New App, iOS, this bundle ID), and that also makes TestFlight possible.
 - `--track production` refuses while `docs/launch-blockers.md` has any `- BLOCKER:`, `- BLOCKED:`

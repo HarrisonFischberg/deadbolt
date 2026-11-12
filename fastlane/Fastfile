@@ -55,7 +55,7 @@ end
 
 def asc_app
   Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)) ||
-    UI.user_error!("No App Store Connect record for com.harrisonfischberg.deadbolt yet. Harold creates it once the " \
+    UI.user_error!("No App Store Connect record for app.rarecreatures.deadbolt yet. Harold creates it once the " \
                    "name is cleared (docs/launch-blockers.md): Apps > + > New App, iOS, this bundle ID.")
 end
 
