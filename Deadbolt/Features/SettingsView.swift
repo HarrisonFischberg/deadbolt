@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var exportURL: URL?
     @AppStorage(Appearance.storageKey) private var appearance: Appearance = .default
     private var catalog: Catalog { ContentStore.shared.catalog }
 
@@ -17,14 +16,12 @@ struct SettingsView: View {
                     .pickerStyle(.inline).labelsHidden()
                 } header: { Text("Appearance") } footer: { Text("Match System follows your iPhone's Light or Dark setting.") }
                 Section {
-                    Label("Everything stays on this iPhone. DeadBolt has no account and never connects to the internet. Emails you choose to send are the only exception.", systemImage: "lock.iphone")
+                    Label("Everything stays on this iPhone. DeadBolt has no account and never connects to the internet. Emails you choose to send and files you choose to export are the only exceptions.", systemImage: "lock.iphone")
                 } header: { Text("Privacy") }
                 Section {
-                    if let exportURL {
-                        ShareLink(item: exportURL) { Label("Export my progress", systemImage: "square.and.arrow.up") }
-                    }
+                    ShareLink(item: ProgressExport(store: store), preview: SharePreview("DeadBolt progress")) { Label("Export my progress", systemImage: "square.and.arrow.up") }
                     Button(role: .destructive) { store.reset(); dismiss() } label: { Label("Delete all my data", systemImage: "trash") }
-                } header: { Text("Your data") } footer: { Text("Deleting removes your level and progress. You can undo for a few seconds.") }
+                } header: { Text("Your data") } footer: { Text("Deleting removes your level, progress, appearance choice and any unsent support note. You can undo your level and progress for a few seconds.") }
                 SendDebugLogsSection()
                 Section {
                     NavigationLink("Privacy policy") { PolicyView() }
@@ -36,7 +33,7 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .onAppear { exportURL = store.exportFile() }
+            .onDisappear { try? FileManager.default.removeItem(at: ProgressStore.exportURL) }   // the export copy is made when you share, and removed when Settings closes
         }
         .tint(DB.accentText)   // dynamic: indigo in light mode, light indigo in dark so toolbar and list text stays readable
     }
@@ -55,5 +52,16 @@ struct PolicyView: View {
         ScrollView { Text(text).padding(DB.Space.xl).frame(maxWidth: .infinity, alignment: .leading) }
             .background(DB.paper)
             .navigationTitle("Privacy policy").navigationBarTitleDisplayMode(.inline).dbHeaderBar()
+    }
+}
+
+/// The progress file, made only when you pick where to share it.
+struct ProgressExport: Transferable {
+    let store: ProgressStore
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { e in
+            guard let url = await MainActor.run(body: { e.store.exportFile() }) else { throw CocoaError(.fileWriteUnknown) }
+            return SentTransferredFile(url)
+        }
     }
 }
