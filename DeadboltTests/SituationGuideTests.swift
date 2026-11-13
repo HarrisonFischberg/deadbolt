@@ -45,25 +45,3 @@ final class SituationGuideTests: XCTestCase {
         XCTAssertTrue(store.steps(for: g, ios: try XCTUnwrap(IOSVersion("1.0"))).isEmpty)
     }
 }
-
-final class AppearanceTests: XCTestCase {
-    private func defaults() -> UserDefaults { UserDefaults(suiteName: "AppearanceTests-" + UUID().uuidString)! }
-
-    func testStartsOnMatchSystem() {
-        let d = defaults()
-        XCTAssertEqual(Appearance.current(in: d), .system)
-        XCTAssertEqual(Appearance.system.interfaceStyle, .unspecified)
-    }
-
-    func testRemembersChoice() {
-        let d = defaults()
-        d.set(Appearance.dark.rawValue, forKey: Appearance.storageKey)
-        XCTAssertEqual(Appearance.current(in: d), .dark)
-    }
-
-    func testUnknownSavedValueFallsBackToMatchSystem() {
-        let d = defaults()
-        d.set("sepia", forKey: Appearance.storageKey)
-        XCTAssertEqual(Appearance.current(in: d), .system)
-    }
-}

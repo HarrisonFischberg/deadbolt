@@ -16,10 +16,6 @@ enum Appearance: String, CaseIterable, Identifiable {
         switch self { case .system: .unspecified; case .light: .light; case .dark: .dark }
     }
 
-    static func current(in defaults: UserDefaults = .standard) -> Appearance {
-        defaults.string(forKey: storageKey).flatMap(Appearance.init(rawValue:)) ?? .default
-    }
-
     /// Applies the choice to every window, so sheets and system controls follow it too.
     @MainActor func apply() {
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {

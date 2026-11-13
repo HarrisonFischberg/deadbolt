@@ -34,7 +34,7 @@ struct RootView: View {
                     .padding(DB.Space.xl).transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                     .task {
                         AccessibilityNotification.Announcement("All data deleted. Undo is available.").post()
-                        try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 10 : 2)); withAnimation { store.clearUndo() }  // longer for VoiceOver users
+                        try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 10 : 6)); withAnimation { store.clearUndo() }  // longer for VoiceOver users
                     }
             }
         }
@@ -43,7 +43,7 @@ struct RootView: View {
         // Finishing a chapter. Watched here, not in Home: Home is covered by the step screen when it happens,
         // and a covered screen's onChange doesn't run (seen on iOS 27), which left the step screen stuck.
         .onChange(of: store.state.entries) { old, new in
-            guard store.level != nil, new.count == old.count + 1 else { return }   // one step marked, not an Undo of Delete
+            guard store.level != nil, !store.lastMarkQuiet, new.count == old.count + 1 else { return }   // one step marked, not an Undo of Delete
             if let ch = Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: old, new: new) {
                 var t = Transaction(); t.disablesAnimations = true   // straight to the main list, no pop animation showing the prior page
                 withTransaction(t) { path = NavigationPath([HomeRoute()]) }
@@ -161,7 +161,7 @@ struct LevelPickerView: View {
             }
             .sensoryFeedback(DB.Haptic.pick, trigger: selected)
             .safeAreaInset(edge: .bottom) {
-                Button(isChanging ? "Switch to \(selected.name)" : "Start \(selected.name)") { choose() }
+                Button(!isChanging ? "Start \(selected.name)" : selected == store.level ? "Keep \(selected.name)" : "Switch to \(selected.name)") { choose() }
                     .buttonStyle(DBButtonStyle()).padding(DB.Space.xl).background(DB.paper)
             }
         }
@@ -182,5 +182,5 @@ struct LevelPickerView: View {
 // gesture. Turn it back on whenever there is a screen to go back to.
 extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     override open func viewDidLoad() { super.viewDidLoad(); interactivePopGestureRecognizer?.delegate = self }
-    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 && transitionCoordinator == nil }   // not mid-push: a swipe then freezes the stack
 }

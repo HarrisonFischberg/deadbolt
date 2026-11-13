@@ -77,12 +77,12 @@ struct HomeView: View {
                 Button(action: onSettings)  { Label("Settings", systemImage: "gearshape") }
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button { path.removeLast(path.count) } label: { Label("Home", systemImage: "house") }
+                Button { path.removeLast(path.count) } label: { Label("Change level", systemImage: "slider.horizontal.3") }
             } }
             .navigationBarBackButtonHidden()
             .navigationDestination(for: Chapter.self) { ch in ChapterView(chapter: ch, steps: steps.filter { $0.chapter == ch.id }) }
             .navigationDestination(for: SituationGuide.self) { SituationGuideView(guide: $0) }
-            .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start) }
+            .navigationDestination(for: StepRoute.self) { StepView(steps: $0.steps, start: $0.start, showsProgress: $0.showsProgress) }
         }
     }
 

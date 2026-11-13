@@ -114,7 +114,7 @@ final class CompletionTests: XCTestCase {
     private func step(_ id: String, _ ch: String) -> Step {
         let s = ContentStore.shared.catalog.steps[0]
         return Step(id: id, chapter: ch, kind: s.kind, title: id, why: "w", path: ["Settings"], pathByMajor: nil, instructions: ["i"],
-                    tradeoff: nil, level: 1, situations: [], minIOS: "17.0", verify: .manual, offDevice: false, recheckAfterUpdate: false)
+                    tradeoff: nil, level: 1, situations: [], minIOS: "17.0", verify: .manual, recheckAfterUpdate: false)
     }
     private let chapters = [Chapter(id: "a", title: "A", summary: "", order: 1), Chapter(id: "b", title: "B", summary: "", order: 2), Chapter(id: "empty", title: "E", summary: "", order: 3)]
 
@@ -140,5 +140,53 @@ final class LevelSwitchTests: XCTestCase {
         XCTAssertEqual(s.entry("auto-lock")?.status, .done)
         XCTAssertEqual(s.entry("airdrop")?.status, .skipped)
         XCTAssertEqual(s.level, .lockdown)
+    }
+}
+
+final class AuditFixTests: XCTestCase {
+    private func tmp() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json") }
+
+    func testResetClearsSupportDraft() {
+        let d = UserDefaults(suiteName: "AuditFixTests-" + UUID().uuidString)!
+        d.set("my private note", forKey: SupportMail.draftKey); d.set("dark", forKey: Appearance.storageKey)
+        ProgressStore(url: tmp(), defaults: d).reset()
+        XCTAssertNil(d.string(forKey: SupportMail.draftKey))
+        XCTAssertNil(d.string(forKey: Appearance.storageKey))
+    }
+
+    func testUnreadableFileIsNeverOverwrittenAndReloadRestoresIt() throws {
+        let url = tmp(); defer { try? FileManager.default.removeItem(at: url); try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path) }
+        let a = ProgressStore(url: url); a.setLevel(.lockdown); a.mark("auto-lock", .done, ios: "18.0")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)   // stands in for "protected data unavailable"
+        try XCTSkipIf(FileManager.default.isReadableFile(atPath: url.path), "running as a user that can read anything")
+        let b = ProgressStore(url: url)
+        XCTAssertFalse(b.loaded)
+        b.setLevel(.everyday); b.finishOnboarding()   // refused: must not reach disk
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
+        XCTAssertEqual(ProgressStore(url: url).level, .lockdown)   // the real file is intact
+        b.refresh()
+        XCTAssertTrue(b.loaded)
+        XCTAssertEqual(b.level, .lockdown)
+        XCTAssertEqual(b.entry("auto-lock")?.status, .done)
+    }
+
+    func testMissingFileIsAFreshInstall() {
+        let s = ProgressStore(url: tmp())
+        XCTAssertTrue(s.loaded)
+    }
+
+    func testQuietMarkFlagFollowsLatestMark() {
+        let s = ProgressStore(url: tmp())
+        s.mark("a", .done, ios: "18.0", quiet: true)
+        XCTAssertTrue(s.lastMarkQuiet)
+        s.mark("b", .done, ios: "18.0")
+        XCTAssertFalse(s.lastMarkQuiet)
+    }
+
+    func testPolicyIsFinished() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "privacy-policy", withExtension: "md"))
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertFalse(text.hasPrefix("#") || text.contains("Draft for legal") || text.contains("to be added"))
+        XCTAssertTrue(text.contains("Rare Creatures LLC") && text.contains(SupportMail.address))
     }
 }

@@ -141,7 +141,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "passcode",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -167,7 +166,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "A longer passcode takes longer to type every time."
     },
@@ -190,7 +188,6 @@
       "situations": [],
       "minIOS": "17.3",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": true,
       "tradeoff": "Away from familiar places, some changes wait an hour."
     },
@@ -213,7 +210,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -236,7 +232,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "You'll need to unlock your phone to read notifications."
     },
@@ -264,7 +259,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "Some chargers and car systems need the phone unlocked first."
     },
@@ -289,7 +283,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -313,7 +306,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -335,7 +327,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -360,7 +351,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -382,7 +372,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "Kids or a bad memory can wipe your phone. Make sure you have a backup first."
     },
@@ -406,7 +395,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -428,7 +416,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "iosUpToDate",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -451,7 +438,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": true
     },
     {
@@ -468,7 +454,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -492,7 +477,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -514,7 +498,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -537,7 +520,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -560,7 +542,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": true,
       "tradeoff": "If you lose all your devices and your recovery method, Apple can't help you get your data back."
     },
@@ -584,7 +565,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -613,7 +593,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "You need two physical keys and must keep them safe. Losing both can lock you out.",
       "pathByMajor": {
@@ -652,7 +631,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -673,7 +651,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -696,7 +673,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": true,
       "tradeoff": "Some sites and networks may not work, and it needs iCloud+."
     },
@@ -720,7 +696,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -743,7 +718,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -774,7 +748,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -805,7 +778,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -834,7 +806,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -863,7 +834,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -887,7 +857,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -910,7 +879,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -934,7 +902,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -956,7 +923,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -978,7 +944,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1005,7 +970,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1028,7 +992,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1050,7 +1013,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1072,7 +1034,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1095,7 +1056,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -1126,7 +1086,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1148,7 +1107,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "pathByMajor": {
         "17": [
@@ -1172,7 +1130,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1192,7 +1149,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1212,7 +1168,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1234,7 +1189,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "You need your carrier's default PIN first. Too many wrong tries locks the SIM until you get a PUK code from your carrier."
     },
@@ -1257,7 +1211,6 @@
       "situations": [],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false
     },
     {
@@ -1281,7 +1234,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "Link previews, some websites, attachments and FaceTime from unknown people stop working."
     },
@@ -1303,7 +1255,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "Not legal advice. Laws differ by country."
     },
@@ -1325,7 +1276,6 @@
       ],
       "minIOS": "17.0",
       "verify": "manual",
-      "offDevice": false,
       "recheckAfterUpdate": false,
       "tradeoff": "Not legal advice. Laws differ by place."
     }

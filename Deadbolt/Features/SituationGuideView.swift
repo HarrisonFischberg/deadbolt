@@ -83,7 +83,7 @@ struct SituationGuideView: View {
                 }
                 VStack(spacing: DB.Space.m) {
                     ForEach(steps) { s in
-                        NavigationLink(value: StepRoute(steps: steps, start: s)) { GuideStepRow(step: s, status: store.entry(s.id)?.status, userLevel: store.level) }
+                        NavigationLink(value: StepRoute(steps: steps, start: s, showsProgress: guide.showsProgress)) { GuideStepRow(step: s, status: guide.showsProgress ? store.entry(s.id)?.status : nil, showsStatus: guide.showsProgress, userLevel: store.level) }
                             .buttonStyle(DBPressStyle())
                     }
                 }
@@ -99,6 +99,7 @@ struct SituationGuideView: View {
 private struct GuideStepRow: View {
     let step: Step
     let status: ProgressStore.Status?
+    let showsStatus: Bool   // false in guides that hide progress: no done/skipped icon, nothing spoken about it
     let userLevel: Level?
 
     /// Steps from a stricter level than the user picked get a label, so it's clear the guide adds them.
@@ -109,7 +110,7 @@ private struct GuideStepRow: View {
 
     var body: some View {
         HStack(spacing: DB.Space.m) {
-            Image(systemName: icon).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true)
+            if showsStatus { Image(systemName: icon).font(.system(size: 22)).foregroundStyle(DB.accentText).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(step.title).font(.headline).multilineTextAlignment(.leading)
                 if let levelNote { Text(levelNote).font(.caption2.monospaced().weight(.semibold)).foregroundStyle(DB.textSecondary) }
@@ -125,7 +126,7 @@ private struct GuideStepRow: View {
     }
 
     private var spokenLabel: String {
-        var text = "\(step.title), \(label)"
+        var text = showsStatus ? "\(step.title), \(label)" : step.title
         if step.level > (userLevel?.rawValue ?? 3) { text += ", from the \(step.stepLevel.name) level" }
         return text
     }
