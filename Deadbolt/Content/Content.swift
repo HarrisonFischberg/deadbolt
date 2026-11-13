@@ -9,7 +9,7 @@ struct Chapter: Codable, Identifiable, Equatable {
 
 struct Step: Codable, Identifiable, Equatable {
     enum Kind: String, Codable { case setting, education, offDevice }
-    enum Verify: String, Codable { case manual, passcode, biometrics, iosUpToDate }
+    enum Verify: String, Codable { case manual, passcode, iosUpToDate }
 
     let id: String                      // permanent: saved progress is keyed on it
     let chapter: String
@@ -24,7 +24,6 @@ struct Step: Codable, Identifiable, Equatable {
     let situations: [String]
     let minIOS: String
     let verify: Verify
-    let offDevice: Bool
     let recheckAfterUpdate: Bool
 
     var stepLevel: Level { Level(rawValue: level) ?? .lockdown }
@@ -111,4 +110,4 @@ struct ContentStore {
 extension Step: Hashable { func hash(into h: inout Hasher) { h.combine(id) } }
 
 /// A step screen to push: the steps in its list and the one to open first.
-struct StepRoute: Hashable { let steps: [Step]; let start: Step }
+struct StepRoute: Hashable { let steps: [Step]; let start: Step; var showsProgress = true }   // false: opened from a guide that hides progress

@@ -114,7 +114,7 @@ final class CompletionTests: XCTestCase {
     private func step(_ id: String, _ ch: String) -> Step {
         let s = ContentStore.shared.catalog.steps[0]
         return Step(id: id, chapter: ch, kind: s.kind, title: id, why: "w", path: ["Settings"], pathByMajor: nil, instructions: ["i"],
-                    tradeoff: nil, level: 1, situations: [], minIOS: "17.0", verify: .manual, offDevice: false, recheckAfterUpdate: false)
+                    tradeoff: nil, level: 1, situations: [], minIOS: "17.0", verify: .manual, recheckAfterUpdate: false)
     }
     private let chapters = [Chapter(id: "a", title: "A", summary: "", order: 1), Chapter(id: "b", title: "B", summary: "", order: 2), Chapter(id: "empty", title: "E", summary: "", order: 3)]
 
@@ -140,5 +140,30 @@ final class LevelSwitchTests: XCTestCase {
         XCTAssertEqual(s.entry("auto-lock")?.status, .done)
         XCTAssertEqual(s.entry("airdrop")?.status, .skipped)
         XCTAssertEqual(s.level, .lockdown)
+    }
+}
+
+final class AuditFixTests: XCTestCase {
+    private func tmp() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json") }
+
+    func testResetClearsSupportDraft() {
+        UserDefaults.standard.set("my private note", forKey: SupportMail.draftKey)
+        ProgressStore(url: tmp()).reset()
+        XCTAssertNil(UserDefaults.standard.string(forKey: SupportMail.draftKey))
+    }
+
+    func testQuietMarkFlagFollowsLatestMark() {
+        let s = ProgressStore(url: tmp())
+        s.mark("a", .done, ios: "18.0", quiet: true)
+        XCTAssertTrue(s.lastMarkQuiet)
+        s.mark("b", .done, ios: "18.0")
+        XCTAssertFalse(s.lastMarkQuiet)
+    }
+
+    func testPolicyIsFinished() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "privacy-policy", withExtension: "md"))
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertFalse(text.contains("#") || text.contains("Draft") || text.contains("["))
+        XCTAssertTrue(text.contains("Rare Creatures LLC") && text.contains(SupportMail.address))
     }
 }

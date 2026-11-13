@@ -7,6 +7,8 @@ import UIKit
 /// the user reads the draft and taps Send.
 enum SupportMail {
     nonisolated static let address = "support@rarecreatures.app"
+    /// UserDefaults key of the unsent note; "Delete all my data" clears it.
+    nonisolated static let draftKey = "supportDraft"
     /// Most log text put in the mailto: link; some email apps refuse or cut much longer links.
     private nonisolated static let logLimit = 6_000
 
@@ -77,7 +79,7 @@ enum SupportMail {
 /// The Settings section: a "What went wrong?" field and the Send button.
 struct SendDebugLogsSection: View {
     /// The note typed so far, kept if Settings closes.
-    @AppStorage("supportDraft") private var problem = ""
+    @AppStorage(SupportMail.draftKey) private var problem = ""
     @State private var sending = false
     @State private var sendFailed = false
 

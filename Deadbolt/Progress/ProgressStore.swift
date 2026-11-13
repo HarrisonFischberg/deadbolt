@@ -18,6 +18,8 @@ final class ProgressStore {
     private(set) var deletedSnapshot: State?
     /// After switching level: how many already-done steps carried over. Shown once on Home; never saved.
     var carriedOverNote: Int?
+    /// True when the latest mark came from a guide that hides progress, so no chapter pop-up follows. Never saved.
+    private(set) var lastMarkQuiet = false
     private let url: URL
 
     init(url: URL = ProgressStore.defaultURL) {
@@ -41,7 +43,8 @@ final class ProgressStore {
     func finishOnboarding() { state.onboarded = true; save() }
     func setLevel(_ l: Level) { state.level = l; save() }
 
-    func mark(_ id: String, _ status: Status, ios: String) {
+    func mark(_ id: String, _ status: Status, ios: String, quiet: Bool = false) {
+        lastMarkQuiet = quiet
         state.entries[id] = Entry(status: status, date: Date(), ios: ios); save()
     }
     /// Restores the previous entry (nil removes it). Used by Undo.
@@ -60,7 +63,8 @@ final class ProgressStore {
     func recheck(_ ids: [String]) { for id in ids { state.entries[id] = nil }; save() }
 
     /// Deletes everything saved. The previous state is kept in memory for Undo until `clearUndo()`.
-    func reset() { deletedSnapshot = state; state = State(); save(); try? FileManager.default.removeItem(at: Self.exportURL) }
+    func reset() { deletedSnapshot = state; state = State(); save(); try? FileManager.default.removeItem(at: Self.exportURL)
+        UserDefaults.standard.removeObject(forKey: SupportMail.draftKey) }   // the unsent support note too
     func undoReset() { if let s = deletedSnapshot { state = s; deletedSnapshot = nil; save() } }
     func clearUndo() { deletedSnapshot = nil }
 
@@ -77,7 +81,7 @@ final class ProgressStore {
 
     private func save() {
         guard let data = try? JSONEncoder().encode(state) else { return }
-        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
         var u = url; var v = URLResourceValues(); v.isExcludedFromBackup = true; try? u.setResourceValues(v)
     }
 }

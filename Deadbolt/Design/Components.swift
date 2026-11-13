@@ -69,7 +69,7 @@ struct LevelCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(level.badge).font(.caption2.monospaced().weight(.bold)).tracking(1).foregroundStyle(badgeColour)
                     Text(level.name).font(level == .everyday ? .title3.weight(.semibold) : .title2.weight(.black)).foregroundStyle(text)
-                    Text(level.blurb).font(.footnote).foregroundStyle(secondary).multilineTextAlignment(.leading).lineLimit(2)
+                    Text(level.blurb).font(.footnote).foregroundStyle(secondary).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: DB.Space.s)
                 VStack(alignment: .trailing, spacing: DB.Space.s) {

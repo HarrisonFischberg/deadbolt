@@ -4,6 +4,7 @@ struct StepView: View {
     @Environment(ProgressStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let steps: [Step]
+    var showsProgress = true   // false: no chapter pop-up, no done haptic
     @State var index: Int
     @State private var undo: (id: String, previous: ProgressStore.Entry?, index: Int)?
     private let checks: DeviceChecking = LiveDeviceChecks()
@@ -13,7 +14,7 @@ struct StepView: View {
     @State private var lastRecord = Date.distantPast
     @AccessibilityFocusState private var titleFocused: Bool
 
-    init(steps: [Step], start: Step) { self.steps = steps; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
+    init(steps: [Step], start: Step, showsProgress: Bool = true) { self.steps = steps; self.showsProgress = showsProgress; _index = State(initialValue: steps.firstIndex(of: start) ?? 0) }
 
     private var s: Step { steps[index] }
     private var chapterTitle: String { ContentStore.shared.chapters.first { $0.id == s.chapter }?.title ?? "Step" }
@@ -127,11 +128,11 @@ struct StepView: View {
         lastRecord = Date()
         let previous = store.entry(s.id)
         let before = store.state.entries
-        store.mark(s.id, status, ios: UIDevice.current.systemVersion)
+        store.mark(s.id, status, ios: UIDevice.current.systemVersion, quiet: !showsProgress)
         // Finishing a chapter: Home jumps straight to the main list and shows the pop-up (with its own haptic), so don't also advance or pop here.
         let levelSteps = ContentStore.shared.steps(level: store.level ?? .everyday, ios: Device.ios)
-        if Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: before, new: store.state.entries) != nil { return }
-        if status == .done { doneTaps += 1 }
+        if showsProgress, Completion.newlyCompleted(chapters: ContentStore.shared.chapters, steps: levelSteps, old: before, new: store.state.entries) != nil { return }
+        if status == .done, showsProgress { doneTaps += 1 }
         dbAnimate { undo = (s.id, previous, index) }
         AccessibilityNotification.Announcement("Saved. Undo is available.").post()
         undoTask?.cancel()

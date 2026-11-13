@@ -17,7 +17,7 @@ struct SettingsView: View {
                     .pickerStyle(.inline).labelsHidden()
                 } header: { Text("Appearance") } footer: { Text("Match System follows your iPhone's Light or Dark setting.") }
                 Section {
-                    Label("Everything stays on this iPhone. DeadBolt has no account and sends nothing anywhere.", systemImage: "lock.iphone")
+                    Label("Everything stays on this iPhone. DeadBolt has no account and never connects to the internet. Emails you choose to send are the only exception.", systemImage: "lock.iphone")
                 } header: { Text("Privacy") }
                 Section {
                     if let exportURL {
