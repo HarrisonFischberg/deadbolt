@@ -173,7 +173,7 @@
       "id": "stolen-device-protection",
       "chapter": "lock-screen-and-passcode",
       "kind": "setting",
-      "title": "Turn on Stolen Device Protection",
+      "title": "Check that Stolen Device Protection is on",
       "why": "Someone who watched you type your passcode still can't change your Apple Account or see your saved passwords without Face ID.",
       "path": [
         "Settings",
@@ -1114,6 +1114,29 @@
           "Messages / Phone"
         ]
       }
+    },
+    {
+      "id": "impersonation-risk-detection",
+      "chapter": "messages-and-calls",
+      "kind": "setting",
+      "title": "Turn on Impersonation Risk Detection",
+      "why": "Helps apps spot when someone may be walking you through a scam, such as before a payment or a password change.",
+      "path": [
+        "Settings",
+        "Privacy & Security",
+        "Impersonation Risk Detection"
+      ],
+      "instructions": [
+        "Open the Settings app.",
+        "Go to Privacy & Security › Impersonation Risk Detection.",
+        "Turn on Share with App Developers."
+      ],
+      "level": 2,
+      "situations": [],
+      "minIOS": "27.0",
+      "verify": "manual",
+      "recheckAfterUpdate": true,
+      "tradeoff": "It is off by default and works only in apps that support it. Turning it off later waits 24 hours."
     },
     {
       "id": "sms-2fa",
