@@ -7,17 +7,12 @@
 ./release.sh --live --track production --version 1.0 # archive, upload, push store/ios, submit for review (automatic release)
 ```
 
-DeadBolt has **never shipped**. Today every path stops before archiving:
+DeadBolt 1.1 is live on the App Store as "Deadbolt: Phone Lockdown" (app id 6834534258, bundle ID
+`app.rarecreatures.deadbolt`). The listing lives in `store/ios/` (deliver layout). Before a production run:
 
-- There is no App Store Connect record for `app.rarecreatures.deadbolt`, and the bundle ID
-  isn't registered. The name isn't cleared yet, so Harold creates the record himself (Apps > + >
-  New App, iOS, this bundle ID), and that also makes TestFlight possible.
 - `--track production` refuses while `docs/launch-blockers.md` has any `- BLOCKER:`, `- BLOCKED:`
   or `- OPEN:` line. To clear one, rewrite the line as `- DECIDED <date>:` or
   `- RESOLVED <date>:`; never delete it.
-- `store/ios/` (deliver layout: `metadata/en-US/` text and URLs, `review_information/`,
-  `age-rating.json`, `screenshots/en-US/`) doesn't exist yet. The release lane names the first
-  file it misses.
 
 ## Environment variables
 
@@ -36,4 +31,4 @@ The build number is one above the higher of the project's and the latest TestFli
 
 App Store Connect app record and name, App Privacy ("Data Not Collected"), price (undecided:
 see README "Business") and availability, age rating answers, agreements and EU trader status,
-the review phone number, and an app icon (none exists yet).
+and the review phone number.
