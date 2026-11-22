@@ -6,7 +6,7 @@ Deadbolt is an iOS app that walks a person through tightening their iPhone's sec
 
 It is app **No. 002** from the same independent studio as [Keepsake](../keepsake) (studio name still undecided; the website mock-up in `../studio-site` uses the placeholder "Nameless").
 
-> **Status:** First build is in (SwiftUI, iOS 17+, 50 bundled steps, saved progress, 18 unit tests). Not release-ready: see [`docs/final-report.md`](docs/final-report.md) and [`docs/launch-blockers.md`](docs/launch-blockers.md). If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md).
+> **Status:** Live on the App Store as [Deadbolt: Phone Lockdown](https://apps.apple.com/app/id6834534258) (version 1.1). Version 1.2 is uploaded and waiting to go to App Review. If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md).
 
 ---
 
