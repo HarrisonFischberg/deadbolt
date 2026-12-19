@@ -4,8 +4,6 @@
 
 Deadbolt is an iOS app that walks a person through tightening their iPhone's security and privacy settings: Stolen Device Protection, Advanced Data Protection, iCloud Private Relay, tracking, lock-screen exposure, and the things off the phone that matter just as much (like a carrier port-out PIN against SIM swaps). It explains *why* each setting matters in plain language, shows the exact path in Settings, and lets the user tick it off.
 
-It is app **No. 002** from the same independent studio as [Keepsake](../keepsake) (studio name still undecided; the website mock-up in `../studio-site` uses the placeholder "Nameless").
-
 > **Status:** Live on the App Store as [Deadbolt: Phone Lockdown](https://apps.apple.com/app/id6834534258) (version 1.1). Version 1.2 is uploaded and waiting to go to App Review. If you are an agent picking this up, read this file, then [`docs/CONTENT.md`](docs/CONTENT.md), then [`CLAUDE.md`](CLAUDE.md).
 
 ---
@@ -132,11 +130,9 @@ Validate the file in a unit test: unique IDs, every `chapter` exists, `level` �
 
 ## Design
 
-Match the studio website (`../studio-site`, modeled on notbor.ing):
-
 - **Palette:** clay/terracotta primary (icon gradient `#e3957a → #c4664a → #94442f`), warm paper background `#faf8f4`, ink `#1c1b19`, cream `#fffaf3`.
 - **Type:** bold, tight grotesk headings (system SF Pro, heavy, negative tracking); monospaced uppercase labels for step numbers ("STEP 04 / 12").
-- **Icon:** glossy 3D keyhole on a terracotta tile. Source SVG: `../studio-site/assets/icons/deadbolt.svg`.
+- **Icon:** glossy 3D keyhole on a terracotta tile.
 - **Feel:** soft layered shadows, springy transitions, `.sensoryFeedback` haptics on Done, a deadbolt that visibly slides into the strike plate when a chapter completes.
 
 ## Business
@@ -154,8 +150,3 @@ Match the studio website (`../studio-site`, modeled on notbor.ing):
 5. **Situations.** Border / protest / travel / journalist emphasis; the careful "someone may have access" path. *Situation guides on Home (border, protest, protecting sources, someone may have access) landed 2026-11-08; travel has no tagged steps yet.*
 6. **Guardrails + privacy manifest + App Store prep.** No-network CI, privacy label "Data Not Collected", screenshots, copy.
 7. **Verification pass.** Walk every step on a device running the current iOS and update `verifiedOn`.
-
-## Related
-
-- Studio website mock-up: `../studio-site` (Deadbolt page: `apps/deadbolt/`)
-- Sibling app: `../keepsake` (Chrome extension; iOS version + CloudKit sync planned)

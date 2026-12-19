@@ -1,0 +1,24 @@
+name: Swift checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: xcodebuild -version
+      - name: Build Deadbolt and run unit tests
+        run: |
+          device=$(xcrun simctl create DeadboltCI 'iPhone 16 Pro')
+          xcodebuild test -project Deadbolt.xcodeproj -scheme Deadbolt \
+            -destination "platform=iOS Simulator,id=$device" \
+            -only-testing:DeadboltTests
